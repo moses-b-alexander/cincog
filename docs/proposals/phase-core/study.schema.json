@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cincog proposed phase study 0.1-draft",
+  "description": "Structural document contract only. Binding resolution, effects and execution require a separate compiler/runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "experiment", "trials"],
+  "properties": {
+    "schema_version": {"const": "0.1-draft"},
+    "name": {"type": "string", "minLength": 1},
+    "experiment": {"$ref": "#/$defs/experiment"},
+    "trials": {"$ref": "#/$defs/trials"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+    "ref": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*@[A-Za-z0-9_.-]+$"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "refs": {"type": "array", "items": {"$ref": "#/$defs/ref"}, "uniqueItems": true},
+    "actor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model", "objective", "horizon", "memory", "tools"],
+      "properties": {
+        "model": {"$ref": "#/$defs/ref"},
+        "objective": {"type": "string", "minLength": 1},
+        "horizon": {"type": "string", "minLength": 1},
+        "memory": {"$ref": "#/$defs/ref"},
+        "tools": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "event_type": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "actors", "payload_schema"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "actors": {"$ref": "#/$defs/ids", "minItems": 1}, "payload_schema": {"$ref": "#/$defs/ref"}}
+    },
+    "delivery": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["at"],
+         "properties": {"at": {"enum": ["after_commit", "phase_exit", "next_tick"]}}},
+        {"type": "object", "additionalProperties": false, "required": ["at", "phase"],
+         "properties": {"at": {"const": "before_phase_inputs"}, "phase": {"$ref": "#/$defs/id"}}}
+      ]
+    },
+    "channel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "senders", "recipients", "communications", "delivery"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "senders": {"$ref": "#/$defs/ids", "minItems": 1},
+        "recipients": {"$ref": "#/$defs/ids", "minItems": 1},
+        "communications": {"$ref": "#/$defs/ids", "minItems": 1},
+        "delivery": {"$ref": "#/$defs/delivery"}
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["min_ticks", "max_ticks", "max_model_calls_per_actor_tick", "max_tool_calls_per_actor_tick", "max_update_calls_per_actor_tick", "max_attempts_per_operation", "operation_timeout_s", "phase_timeout_s"],
+      "properties": {
+        "min_ticks": {"type": "integer", "minimum": 1},
+        "max_ticks": {"type": "integer", "minimum": 1},
+        "max_model_calls_per_actor_tick": {"type": "integer", "minimum": 0},
+        "max_tool_calls_per_actor_tick": {"type": "integer", "minimum": 0},
+        "max_update_calls_per_actor_tick": {"type": "integer", "minimum": 0},
+        "max_attempts_per_operation": {"type": "integer", "minimum": 1},
+        "operation_timeout_s": {"type": "number", "exclusiveMinimum": 0},
+        "phase_timeout_s": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "completion": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "ticks"],
+         "properties": {"kind": {"const": "after_ticks"}, "ticks": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "binding"],
+         "properties": {"kind": {"const": "predicate"}, "binding": {"$ref": "#/$defs/ref"}}}
+      ]
+    },
+    "phase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "participants", "inputs", "actions", "communications", "reducer", "completion", "limits"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "participants": {"$ref": "#/$defs/ids"},
+        "inputs": {"$ref": "#/$defs/ref"},
+        "actions": {"$ref": "#/$defs/ids"},
+        "communications": {"$ref": "#/$defs/ids"},
+        "reducer": {"$ref": "#/$defs/ref"},
+        "completion": {"$ref": "#/$defs/completion"},
+        "limits": {"$ref": "#/$defs/limits"}
+      }
+    },
+    "reward_boundary": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["at"],
+         "properties": {"at": {"const": "cycle_end"}}},
+        {"type": "object", "additionalProperties": false, "required": ["at", "phase"],
+         "properties": {"at": {"enum": ["after_tick", "phase_exit"]}, "phase": {"$ref": "#/$defs/id"}}}
+      ]
+    },
+    "reward": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "stream", "trigger", "evaluate", "recipients"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "stream": {"$ref": "#/$defs/id"},
+        "trigger": {"$ref": "#/$defs/reward_boundary"},
+        "when": {"$ref": "#/$defs/ref"},
+        "evaluate": {"$ref": "#/$defs/ref"},
+        "recipients": {"$ref": "#/$defs/ids", "minItems": 1}
+      }
+    },
+    "measurement": {
+      "type": "object", "additionalProperties": false, "required": ["id", "evaluate", "trigger"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "evaluate": {"$ref": "#/$defs/ref"}, "trigger": {"$ref": "#/$defs/reward_boundary"}}
+    },
+    "feedback": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source_kind", "source", "recipients", "delivery"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "source_kind": {"enum": ["reward", "measurement"]},
+        "source": {"$ref": "#/$defs/id"},
+        "recipients": {"$ref": "#/$defs/ids", "minItems": 1},
+        "delivery": {"$ref": "#/$defs/delivery"}
+      }
+    },
+    "experiment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actors", "state", "actions", "communications", "channels", "cycle", "measurements", "rewards", "feedback", "stop"],
+      "properties": {
+        "actors": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/actor"}},
+        "state": {"$ref": "#/$defs/ref"},
+        "actions": {"type": "array", "items": {"$ref": "#/$defs/event_type"}},
+        "communications": {"type": "array", "items": {"$ref": "#/$defs/event_type"}},
+        "channels": {"type": "array", "items": {"$ref": "#/$defs/channel"}},
+        "cycle": {
+          "type": "object", "additionalProperties": false, "required": ["phases"],
+          "properties": {"phases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/phase"}}}
+        },
+        "measurements": {"type": "array", "items": {"$ref": "#/$defs/measurement"}},
+        "rewards": {"type": "array", "items": {"$ref": "#/$defs/reward"}},
+        "feedback": {"type": "array", "items": {"$ref": "#/$defs/feedback"}},
+        "stop": {
+          "type": "object", "additionalProperties": false, "required": ["max_cycles"],
+          "properties": {"max_cycles": {"type": "integer", "minimum": 1}, "after_cycle": {"$ref": "#/$defs/ref"}}
+        }
+      }
+    },
+    "trial_boundary": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["at", "phase", "cycle"],
+         "properties": {"at": {"const": "before_phase"}, "phase": {"$ref": "#/$defs/id"}, "cycle": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["at", "selector", "recipient", "occurrence"],
+         "properties": {"at": {"const": "before_delivery"}, "selector": {"$ref": "#/$defs/ref"}, "recipient": {"$ref": "#/$defs/id"}, "occurrence": {"type": "integer", "minimum": 1}}}
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["id", "kind"],
+         "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"const": "identity"}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "kind", "actor", "field"],
+         "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"const": "mask_exposure"}, "actor": {"$ref": "#/$defs/id"}, "field": {"type": "string", "minLength": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["id", "kind", "recipient", "selector"],
+         "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"const": "withhold_delivery"}, "recipient": {"$ref": "#/$defs/id"}, "selector": {"$ref": "#/$defs/ref"}}}
+      ]
+    },
+    "trials": {
+      "type": "object", "additionalProperties": false,
+      "required": ["boundary", "conditions", "history_count", "repetitions", "randomness", "allocation", "stopping", "analysis_unit", "eligibility"],
+      "properties": {
+        "boundary": {"$ref": "#/$defs/trial_boundary"},
+        "conditions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}},
+        "history_count": {"type": "integer", "minimum": 1},
+        "repetitions": {"type": "integer", "minimum": 1},
+        "randomness": {
+          "type": "object", "additionalProperties": false, "required": ["seed", "repeats", "conditions"],
+          "properties": {"seed": {"type": "integer", "minimum": 0}, "repeats": {"const": "independent"}, "conditions": {"enum": ["shared_environment_streams", "independent"]}}
+        },
+        "allocation": {"const": "all_conditions_per_history"},
+        "stopping": {"const": "fixed_repetitions"},
+        "analysis_unit": {"const": "lineage_root_id"},
+        "eligibility": {"const": "record_ineligible"}
+      }
+    }
+  }
+}

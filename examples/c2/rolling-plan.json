@@ -1,0 +1,35 @@
+{
+  "schema_version": "cincog.plan.v2",
+  "experiments": [
+    {
+      "id": "count_normal",
+      "case": "c2_count_gap_normal",
+      "terminal": {
+        "kind": "rolling_sum_below",
+        "metric": "yards",
+        "window": 4,
+        "threshold": 10
+      },
+      "ui": {
+        "float_precision": 3
+      },
+      "sd": 2.0,
+      "lower": 0.0,
+      "upper": 10.0,
+      "mean_rule": "count_gap_adjusted_v1"
+    }
+  ],
+  "replicas": 2,
+  "seed": 20261112,
+  "max_workers": 2,
+  "observation_window": 4,
+  "agents": {
+    "provider": "ollama",
+    "model": "qwen3:8b-8k",
+    "num_ctx": 4096,
+    "num_predict": 192,
+    "temperature": 0.3,
+    "history_turns": 1,
+    "max_concurrent_requests": 1
+  }
+}

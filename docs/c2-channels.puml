@@ -1,0 +1,25 @@
+@startuml
+title C2 participant relationships and message channels
+top to bottom direction
+skinparam monochrome true
+rectangle "Offense" {
+  rectangle "O_HC\nOffensive head coach" as OHC
+  rectangle "OC\nOffensive coordinator\ncommit_offense" as OC
+  rectangle "QB\nQuarterback\nchoose_actual" as QB
+}
+rectangle "Defense" {
+  rectangle "D_HC\nDefensive head coach" as DHC
+  rectangle "DC\nDefensive coordinator\ncommit_defense" as DC
+}
+OHC --> OC : o_advice\nbefore commit
+OC --> OHC : o_report\nafter report
+OC --> QB : oc_qb\nbefore choose
+DHC --> DC : d_advice\nbefore commit
+DC --> DHC : d_report\nafter report
+legend bottom
+  Arrows are addressed message channels, not every available action.
+  The hierarchy is explicit C2 case metadata. No OC↔DC channel exists.
+  Decisions: advise → commit → choose → resolve → report.
+  Resolve computes outcomes and rewards without a participant model call.
+endlegend
+@enduml

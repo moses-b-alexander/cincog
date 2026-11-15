@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local agent preferences; shared instructions remain tracked.
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local experiment bundles and validation output.
+/runs/
+.gstack/

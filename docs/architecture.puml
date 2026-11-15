@@ -1,0 +1,55 @@
+@startuml CincogCurrentIntegration
+title Cincog — current MCP and participant boundaries
+skinparam componentStyle rectangle
+skinparam shadowing false
+actor Researcher
+component "Controller agent\nOpenClaw or another MCP client" as Controller
+component "Custom MCP server\nlocal stdio" as MCP
+note right of MCP
+  experiment_schema()
+  experiment_propose(prompt, base, author_model)
+  experiment_validate(plan)
+  experiment_freeze(plan)
+  experiment_start(plan)
+  experiment_status(job_id)
+  experiment_cancel(job_id)
+  reward_preview(mean, sd, bounds, seed, cycle, site, actor_weights)
+end note
+component "Python authoring / LocalJobs\nUUID batch / bounded workers" as Batch
+component "Phase runtime\nadvise → commit → choose\n→ resolve → report → next cycle" as Runtime
+component "Local Ollama\nnative JSON requests" as Ollama
+package "C2 participant capabilities (JSON, not MCP tools)" {
+  component "O_HC\nadvise: o_advice → OC" as OHC
+  component "D_HC\nadvise: d_advice → DC" as DHC
+  component "OC\ncommit: commit_offense + oc_qb → QB\nreport: o_report → O_HC" as OC
+  component "DC\ncommit: commit_defense\nreport: d_report → D_HC" as DC
+  component "QB\nchoose: choose_actual" as QB
+}
+component "Communication queues\nBefore commit: advice\nBefore choose: OC → QB\nAfter report: reports" as Messages
+component "Resolve computation\nnormal draw + clipping\nreward evaluator + feedback" as Compute
+database "Local records\nplan hash / batch UUID / run UUID\nJSONL journal + progress + trace" as Records
+component "Browser tracker\nexperiment tabs / calls / messages\ncurrent C2 capabilities / JSON export" as Browser
+Researcher --> Controller : natural language
+Researcher --> Batch : Python or CLI
+Controller --> MCP : tool calls
+MCP --> Batch : same validated Python API
+Batch --> Ollama : separate plan-authoring requests
+Batch --> Runtime : isolated world + policies per run
+Runtime <--> Ollama : scoped observation / JSON decision
+Ollama .. OHC
+Ollama .. DHC
+Ollama .. OC
+Ollama .. DC
+Ollama .. QB
+Runtime --> Messages : queue / boundary delivery
+Runtime --> Compute : zero participant model calls
+Runtime --> Records : actual inputs, attempts, commits
+Batch --> Records : configuration / status
+Records --> Browser : read-only polling
+Browser --> Researcher : inspect / export
+note bottom of Browser
+  Researcher view includes private agent context.
+  No launch/cancel/edit controls in this browser version.
+  Participant MCP tool use is a future adapter, not current behavior.
+end note
+@enduml
