@@ -77,7 +77,7 @@ Each continuation records both its code bindings and its inherited prefix proven
 
 Invocation `available_delivery_ids` and `available_feedback_ids` describe addressed history. `delivery_ids`/`feedback_ids` correlate with final supplied input: `[]` means none; `null` means unresolved. The default correlates an unchanged or empty standard inbox; custom projections supply a provenance hook. Recording supplied information does not establish attention, comprehension or belief change.
 
-`Comparison` takes explicit reference/treatment condition names and counts distinct actual invocation IDs across inherited traces. Root-history counts do not establish statistical independence. Export produces a hashed manifest, checkpoint, configuration, comparison, JSON traces and JSONL events. Condition names are safe filename identifiers. Researcher bundles include private state and are not public actor views.
+`Comparison` takes explicit reference/treatment condition names and counts distinct actual invocation IDs across inherited traces. Root-history counts do not establish statistical independence. Export produces a hashed manifest, checkpoint, configuration, comparison, JSON traces and JSONL events. Condition names are safe filename identifiers, distinct ignoring case and excluding reserved Windows basenames such as `CON` or `NUL`, so bundles remain portable. Researcher bundles include private state and are not public actor views.
 
 For generic rescoring:
 

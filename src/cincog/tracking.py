@@ -82,12 +82,16 @@ class Comparison:
         for name, trace in self.traces.items():
             if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]*", name):
                 raise ValueError("Condition names must be safe filename identifiers")
+            if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", name, re.I):
+                raise ValueError("Condition names must not be reserved Windows filenames")
             if trace["status"] != "completed" or trace["condition"] != name:
                 raise ValueError("Trace must be completed and match its condition name")
             if trace["role_order"] != reference["role_order"] or digest(trace["configuration"]) != digest(reference["configuration"]):
                 raise ValueError("Comparison traces must share actors and case configuration")
             if (trace["ancestry"] or {}).get("checkpoint_sha256") != self.checkpoint.sha256:
                 raise ValueError("Comparison traces must continue the supplied checkpoint")
+        if len({name.casefold() for name in self.traces}) != len(self.traces):
+            raise ValueError("Condition names must be distinct ignoring case for portable filenames")
 
     def summary(self):
         ref, treatment = self.traces[self.reference], self.traces[self.treatment]

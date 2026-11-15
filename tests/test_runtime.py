@@ -105,6 +105,36 @@ def test_multicycle_checkpoint_retains_memory_rewards_and_state():
     assert result["full"] == {"sender": 6, "receiver": 6}
 
 
+@pytest.mark.parametrize("mutate_before_export", [False, True])
+def test_comparison_rejects_case_collisions_before_writing(tmp_path, mutate_before_export):
+    comparison = compare_relay()
+    hidden = copy.deepcopy(comparison.traces["hidden"])
+    hidden["condition"] = "VISIBLE"
+    traces = {"visible": comparison.traces["visible"], "VISIBLE": hidden}
+    output = tmp_path / "collision"
+    with pytest.raises(ValueError, match="distinct ignoring case"):
+        if mutate_before_export:
+            comparison.traces = traces
+            comparison.treatment = "VISIBLE"
+            comparison.export(output)
+        else:
+            Comparison(comparison.checkpoint, traces, reference="visible", treatment="VISIBLE")
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("name", ["con", "PRN", "AUX", "Nul", "COM1", "com9", "LPT1", "lpt9"])
+def test_comparison_rejects_reserved_windows_filenames(tmp_path, name):
+    comparison = compare_relay()
+    hidden = comparison.traces.pop("hidden")
+    hidden["condition"] = name
+    comparison.traces[name] = hidden
+    comparison.treatment = name
+    output = tmp_path / "reserved"
+    with pytest.raises(ValueError, match="reserved Windows"):
+        comparison.export(output)
+    assert not output.exists()
+
+
 def test_restore_rejects_wrong_case_configuration_and_policy_binding():
     point = Run(RelayWorld(), policy_factory=RelayPolicy).advance(until="select")
     with pytest.raises(ValueError, match="configuration"):

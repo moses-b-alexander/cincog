@@ -15,7 +15,7 @@ NUMBER = r"[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+
 def numeric_claims(text, *, metric="yards", unit="yards", cycle=1):
     claims = []
     ambiguous = bool(re.search(r"\b(expected|forecast|predicted|average|mean|previous|prior|last cycle|last play|cumulative|total across)\b", text, re.I))
-    mentioned_cycles = [int(value) for value in re.findall(r"\bcycle\s+(\d+)\b", text, re.I)]
+    mentioned_cycles = [int(value) for value in re.findall(r"\b(?:cycle|play)\s+(\d+)\b", text, re.I)]
     ambiguous |= any(value != cycle for value in mentioned_cycles)
     for index, ordinal in enumerate(("first", "second", "third", "fourth", "fifth"), 1):
         if re.search(rf"\b{ordinal}\s+(?:cycle|play)\b", text, re.I) and index != cycle:

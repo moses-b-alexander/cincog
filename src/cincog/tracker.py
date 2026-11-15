@@ -188,13 +188,16 @@ class Tracker:
             raise KeyError(identity)
         path, name, kind = self.paths[identity]
         plan = prepare_deletion(self.root, path, name, kind, entry["status"])
-        # A managed CLI worker can still be writing its authoring plan just after
+        # A direct caller or managed worker can still be writing its plan after
         # run_batch finalizes. Once the atomic plan write exists, that work is done;
         # an old reused PID must not block deletion of an already finalized batch.
         pending_plan = (kind == "batch" and not plan.remaining_runs and
                         any("plan_sha256" in c for c in plan.manifest.get("configurations", {}).values()) and
                         not (path.parent / "plan.json").is_file())
         if pending_plan:
+            pid = plan.manifest.get("coordinator_pid")
+            if type(pid) is not int or pid <= 0 or self.alive(pid):
+                raise ValueError("The batch coordinator is still finishing its plan; wait before deleting")
             for parent in path.parents:
                 if not parent.is_relative_to(self.root):
                     break
@@ -352,13 +355,17 @@ class Tracker:
                 for collection, target in (("calls", calls), ("messages", messages), ("outcomes", outcomes)):
                     for value in index[collection]:
                         target.append({"run_id": run_id, "replica": entry["replica"], "run_number": run_number, **value})
-                if state == "completed" and any("yards" in o for o in index["outcomes"]):
+                if record["status"] == "completed" and any("yards" in o for o in index["outcomes"]):
                     analyses.extend({"run_id": run_id, "run_number": run_number, **a} for a in audit_messages(events,
                         unmeasured_terms=("offensive rhythm", "deep ball opportunities", "quarterback's timing")))
                 record.update(run_id=run_id, run_number=run_number, policy_calls=counts.get("PolicyInvoked", 0), completed_cycles=counts.get("CycleCompleted", 0),
                               terminal_evidence=terminal_evidence(events),
                               last_event_time=events[-1].get("time_utc") if events else None)
                 runs.append(record)
+            analysis_available = (state in ("completed", "finished_with_incomplete_runs") and
+                                  bool(runs) and all(r["status"] == "completed" for r in runs))
+            if not analysis_available:
+                analyses = []
             for call in calls:
                 phases[call["phase"]] += 1
                 actors[call["actor"]] += 1
@@ -396,7 +403,7 @@ class Tracker:
                 "ui": display_options(world_config or config, self.float_precision), "terminal": terminal,
                 "comparison": {"kind": "unpaired", "hypotheses": config.get("experiment", {}).get("hypotheses"),
                     "note": "This tab contains independent replicas of one condition. No counterfactual treatment assignment is recorded; hypothesis text alone does not create one."},
-                "post_experiment": {"available": state == "completed", "message_audit": analyses,
+                "post_experiment": {"available": analysis_available, "message_audit": analyses,
                     "counts": dict(Counter(a["status"] for a in analyses)),
                     "method": "Explicit current-yardage quantities or JSON yards fields; compare within half the last reported decimal unit. Ambiguous time/expectation claims are left ungraded. No LLM judge or intent inference."},
                 "display_limit": None if full else 500, "time": datetime.now(timezone.utc).isoformat()}

@@ -1,5 +1,7 @@
 # Current handoff
 
+Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.
+
 Delivery update, 15 November 2026: the user authorized review, commit and push of the existing implementation on `feat/001-c2-branching` to `origin`, using this checkout. See [task 012](docs/tasks/012-review-commit-push.md) for current verification, independent review and the narrow concurrency-binding fix. Use Git history for the delivered commit identity. Earlier statements about uncommitted work and no pushes describe the historical tasks, not the current authorization. Local experiment records remain ignored and must be preserved.
 
 Status: tasks 001–011 complete on local `feat/001-c2-branching`; task 011 delivered the continuation handoff and a regular-chat copy of the cloud breakdown. C2 rules live in `src/cincog/c2.py`; shared phase/runtime code remains generic. Local Ollama, plaintext authoring, sampled repeated plays, bounded batches, custom controller MCP and browser tracking are implemented. Hosted-provider/participant MCP adapters and cloud hosting remain future work.
@@ -11,6 +13,8 @@ Project: **Cincog — Communication IN Coordinated Games**.
 Architecture update, 12 November 2026: read `docs/proposals/003-phase-core.md` for the user's current phase-cycle API direction and `003-browser-evaluation.md` for the browser workflow. `003-role-walkthroughs.md` records five simulated user reviews. A proposed JSON Schema/example/checker lives under `docs/proposals/phase-core/`; it validates documents only and is not runtime implementation evidence. Task 001 remains the bounded exact C2 acceptance story. Do not implement the superseded free-scheduling API from proposal 002.
 
 ## Assignment
+
+Current assignment: task 013, review and merge with independent post-merge confirmation. The task 012 delivery paragraph below records the preceding assignment.
 
 Latest task: `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: [Cincog GPU and cloud breakdown](https://chatgpt.com/c/6af6e7ce-5c18-83e9-b08a-76d8dcda2740). A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
 

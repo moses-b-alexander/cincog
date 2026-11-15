@@ -113,6 +113,50 @@ def test_comparison_removes_whole_bundle_and_preserves_other_comparison(tmp_path
     assert len(tracker.catalog()["experiments"]) == 1
 
 
+def test_direct_plan_finalization_blocks_deletion_until_writer_finishes(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import cincog.batch as batch_module
+    from cincog.authoring import default_plan, execute_plan
+    from cincog.ollama import OllamaClient, OllamaConfig
+
+    def transport(path, request):
+        if path == "/api/tags":
+            return {"models": [{"name": "qwen3:8b-8k", "digest": "mock-only"}]}
+        observation = json.loads(request["messages"][-1]["content"])
+        decision = ScriptedPolicy(observation["role"], {}).decide(observation)
+        return {"done": True, "message": {"content": json.dumps(decision.to_dict())}}
+
+    entered, release = threading.Event(), threading.Event()
+    def paused_write(path, value):
+        if path.name == "plan.json":
+            entered.set()
+            assert release.wait(10), "Test must release the paused plan writer"
+        return write_json(path, value)
+
+    monkeypatch.setattr(batch_module, "write_json", paused_write)
+    plan = default_plan()
+    plan["replicas"] = 1
+    plan["experiments"][0]["terminal"] = {"kind": "cycle_count", "count": 1}
+    client = OllamaClient(OllamaConfig(num_ctx=4096, num_predict=192), transport=transport)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(execute_plan, plan, output=tmp_path, client=client)
+        try:
+            assert entered.wait(10), "Execution must reach the final plan write"
+            tracker = Tracker(tmp_path, alive=lambda _: True)
+            entry = tracker.catalog()["experiments"][0]
+            assert entry["status"] == "completed"
+            before = file_hashes(tmp_path)
+            with pytest.raises(ValueError, match="still finishing"):
+                tracker.prepare_delete(entry["id"])
+            assert file_hashes(tmp_path) == before
+        finally:
+            release.set()
+        result = future.result(timeout=10)
+    assert (result.directory / "plan.json").is_file()
+    confirmed_delete(tracker, entry["id"])
+    assert list(result.directory.iterdir()) == [result.directory / "batch.json"]
+
+
 @pytest.mark.parametrize("unknown", [False, True])
 def test_active_or_unknown_writer_cannot_be_deleted(tmp_path, unknown):
     result = saved_batch(tmp_path, ("active",))

@@ -106,6 +106,27 @@ def test_interrupted_coordinator_preserves_finished_runs(tmp_path):
     assert tracker.catalog()["experiments"][0]["status"] == "completed"
 
 
+def test_completed_experiment_audit_survives_failed_sibling(tmp_path):
+    def fail_world(seed):
+        raise ValueError("Mock sibling failure")
+    policy = lambda seed, actor, initial: ScriptedPolicy(actor, initial)
+    result = run_batch([
+        BatchExperiment("complete", lambda seed: StochasticC2World(seed=seed, cycles=1), policy),
+        BatchExperiment("failed", fail_world, policy),
+    ], output=tmp_path)
+    assert result.summary["counts"] == {"completed": 1, "failed": 1, "cancelled": 0}
+    tracker = Tracker(tmp_path)
+    entries = {entry["name"]: entry["id"] for entry in tracker.catalog()["experiments"]}
+    complete = tracker.detail(entries["complete"])
+    failed = tracker.detail(entries["failed"])
+    assert complete["status"] == "finished_with_incomplete_runs"
+    assert complete["post_experiment"]["available"]
+    assert len(complete["post_experiment"]["message_audit"]) == 2
+    assert not failed["post_experiment"]["available"]
+    assert failed["post_experiment"]["message_audit"] == []
+    assert failed["post_experiment"]["counts"] == {}
+
+
 @pytest.mark.parametrize("legacy", [True, False])
 def test_jobs_find_legacy_and_uuid_batches(tmp_path, monkeypatch, legacy):
     job_id = "a" * 32
