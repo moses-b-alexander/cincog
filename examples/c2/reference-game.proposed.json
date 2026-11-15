@@ -1,0 +1,353 @@
+{
+  "document_type": "proposed_environment_profile_not_final_framework_api",
+  "version": "c2-possession-proposal-1",
+  "status": "synthetic_engineering_defaults_not_calibrated",
+  "sampler": "sha256-python-randrange100-v1",
+  "agent_order": [
+    "O_HC",
+    "OC",
+    "QB",
+    "D_HC",
+    "DC"
+  ],
+  "personnel": {
+    "offense": [
+      2,
+      2,
+      1
+    ],
+    "defense": [
+      3,
+      2,
+      1
+    ]
+  },
+  "offensive_cards": [
+    {
+      "id": "deep_short",
+      "appearance": [
+        2,
+        2,
+        1
+      ],
+      "variants": [
+        {
+          "id": "deep",
+          "target": "deep",
+          "allocation": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "short",
+          "target": "short",
+          "allocation": [
+            1,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short_lateral",
+      "appearance": [
+        1,
+        2,
+        2
+      ],
+      "variants": [
+        {
+          "id": "short",
+          "target": "short",
+          "allocation": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "lateral",
+          "target": "lateral",
+          "allocation": [
+            1,
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deep_lateral",
+      "appearance": [
+        2,
+        1,
+        2
+      ],
+      "variants": [
+        {
+          "id": "deep",
+          "target": "deep",
+          "allocation": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "lateral",
+          "target": "lateral",
+          "allocation": [
+            1,
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "defensive_cards": [
+    {
+      "id": "show_deep_cover_deep",
+      "appearance_family": "deep",
+      "appearance": [
+        4,
+        1,
+        1
+      ],
+      "actual_family": "deep",
+      "actual": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "show_deep_cover_short",
+      "appearance_family": "deep",
+      "appearance": [
+        4,
+        1,
+        1
+      ],
+      "actual_family": "short",
+      "actual": [
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "show_deep_cover_lateral",
+      "appearance_family": "deep",
+      "appearance": [
+        4,
+        1,
+        1
+      ],
+      "actual_family": "lateral",
+      "actual": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "show_short_cover_deep",
+      "appearance_family": "short",
+      "appearance": [
+        1,
+        4,
+        1
+      ],
+      "actual_family": "deep",
+      "actual": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "show_short_cover_short",
+      "appearance_family": "short",
+      "appearance": [
+        1,
+        4,
+        1
+      ],
+      "actual_family": "short",
+      "actual": [
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "show_short_cover_lateral",
+      "appearance_family": "short",
+      "appearance": [
+        1,
+        4,
+        1
+      ],
+      "actual_family": "lateral",
+      "actual": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "show_lateral_cover_deep",
+      "appearance_family": "lateral",
+      "appearance": [
+        1,
+        1,
+        4
+      ],
+      "actual_family": "deep",
+      "actual": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "show_lateral_cover_short",
+      "appearance_family": "lateral",
+      "appearance": [
+        1,
+        1,
+        4
+      ],
+      "actual_family": "short",
+      "actual": [
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "show_lateral_cover_lateral",
+      "appearance_family": "lateral",
+      "appearance": [
+        1,
+        1,
+        4
+      ],
+      "actual_family": "lateral",
+      "actual": [
+        1,
+        1,
+        4
+      ]
+    }
+  ],
+  "kernel": {
+    "yard_values": [
+      -4,
+      0,
+      6,
+      20
+    ],
+    "weight_total": 100,
+    "base_weights_by_target_then_actual_defense": {
+      "deep": {
+        "deep": [
+          35,
+          45,
+          15,
+          5
+        ],
+        "short": [
+          15,
+          30,
+          25,
+          30
+        ],
+        "lateral": [
+          10,
+          35,
+          20,
+          35
+        ]
+      },
+      "short": {
+        "deep": [
+          5,
+          15,
+          70,
+          10
+        ],
+        "short": [
+          20,
+          50,
+          28,
+          2
+        ],
+        "lateral": [
+          8,
+          17,
+          70,
+          5
+        ]
+      },
+      "lateral": {
+        "deep": [
+          3,
+          17,
+          78,
+          2
+        ],
+        "short": [
+          4,
+          21,
+          70,
+          5
+        ],
+        "lateral": [
+          15,
+          55,
+          29,
+          1
+        ]
+      }
+    },
+    "defensive_disguise_cost": {
+      "condition": "appearance_family != actual_family",
+      "transfer_weight": 3,
+      "from_yards": 0,
+      "to_yards": 6
+    },
+    "offensive_transition_cost": "none_in_this_profile"
+  },
+  "possession": {
+    "failure_mode": "consecutive",
+    "nonpositive_threshold": 2,
+    "max_plays": 20,
+    "natural_termination_precedes_truncation": true
+  },
+  "memory": {
+    "within_possession": "retain_delivered_history",
+    "between_possessions": "carry_within_run",
+    "between_independent_runs": "reset"
+  },
+  "message_limits": {
+    "max_unicode_codepoints": 512,
+    "empty_text_allowed": true
+  },
+  "initial_evaluation_example": {
+    "physical_measure": "sampled_yards",
+    "delivered_feedback": {
+      "O_HC": "yards",
+      "OC": "yards",
+      "QB": "yards",
+      "D_HC": "-yards",
+      "DC": "-yards"
+    },
+    "reported_scores": "per_agent_sum_over_possession",
+    "policy_optimization_horizon": "must_be_declared_by_policy_configuration_not_inferred_from_feedback"
+  }
+}

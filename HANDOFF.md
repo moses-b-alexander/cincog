@@ -1,0 +1,47 @@
+# Current handoff
+
+Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.
+
+Delivery update, 15 November 2026: the user authorized review, commit and push of the existing implementation on `feat/001-c2-branching` to `origin`, using this checkout. See [task 012](docs/tasks/012-review-commit-push.md) for current verification, independent review and the narrow concurrency-binding fix. Use Git history for the delivered commit identity. Earlier statements about uncommitted work and no pushes describe the historical tasks, not the current authorization. Local experiment records remain ignored and must be preserved.
+
+Status: tasks 001–011 complete on local `feat/001-c2-branching`; task 011 delivered the continuation handoff and a regular-chat copy of the cloud breakdown. C2 rules live in `src/cincog/c2.py`; shared phase/runtime code remains generic. Local Ollama, plaintext authoring, sampled repeated plays, bounded batches, custom controller MCP and browser tracking are implemented. Hosted-provider/participant MCP adapters and cloud hosting remain future work.
+
+**Fresh development chat: read [the complete continuation brief](docs/handoffs/2026-11-13-continuation.md) first, then task 012 above.** It covers the canonical workspace, implemented versus proposed features, exact C2 rules, model/history/concurrency limits, retained evidence, UI semantics, scientific caveats, cloud findings and next work. Canonical repository: `C:\Users\rudig\Documents\py\cincog`; the `coordination-framework` directory is historical material. Preserve the existing implementation and local experiment records; use the repository's `.venv\Scripts\python.exe`.
+
+Project: **Cincog — Communication IN Coordinated Games**.
+
+Architecture update, 12 November 2026: read `docs/proposals/003-phase-core.md` for the user's current phase-cycle API direction and `003-browser-evaluation.md` for the browser workflow. `003-role-walkthroughs.md` records five simulated user reviews. A proposed JSON Schema/example/checker lives under `docs/proposals/phase-core/`; it validates documents only and is not runtime implementation evidence. Task 001 remains the bounded exact C2 acceptance story. Do not implement the superseded free-scheduling API from proposal 002.
+
+## Assignment
+
+Current assignment: task 013, review and merge with independent post-merge confirmation. The task 012 delivery paragraph below records the preceding assignment.
+
+Latest task: `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: [Cincog GPU and cloud breakdown](https://chatgpt.com/c/6af6e7ce-5c18-83e9-b08a-76d8dcda2740). A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
+
+Task 010: `docs/tasks/010-cleanup-and-cloud-sizing.md`. Unnecessary validation artifacts, backups, the single-actor smoke output, duplicate top-level exports and the unused Claude launcher were removed at the user's request. All 25 files in the complete Ollama job and relay comparison were verified byte-identical. `runs/` now contains only those records and empty framework deletion state; service logs moved to `.cache/cincog/`. Future QA output belongs in `.pytest_cache/`. Cloud research is in `docs/cloud-options.md`; no provider was provisioned and no model inference was launched.
+
+Task 009 is in `docs/tasks/009-permanent-delete.md`. Delete removes selected experiment files from disk after two separate confirmations. Shared-batch siblings remain; the last deletion keeps a minimal deleted-status receipt. Task 008 sets the new C2 default to less than 10 yards over the last four complete plays, with no cap; any window n first compares after complete play n. The logo opens the framework workflow guide. Required terminal rules, plan/experiment v2 with legacy finite support, selected-experiment agent graph and UI decimal precision are implemented. Run `python -m cincog track --root runs --port 8765`; see `docs/tracker.md`, `docs/model-controls.md`, `docs/cloud-options.md`, the README flowchart and `docs/architecture.puml`. Batch/run/comparison outputs use UUIDs; returned paths identify concrete results. The retained 28-call batch has 6 numerically accurate rounded reports and 2 without numbers, but its strategic explanations are not validated. It has no treatment arm. Earlier C2 reference/masked pairs changed QB observation, not QB reporting; those bundles were already absent before task 010 cleanup.
+
+Next user priorities: live-tracking check, finalize distribution/sample/reward contract, convenient cloud models near $40/month, then an invented flexible C3 coding-task case. No cloud deployment or C3 implementation was authorized for this iteration. Codex and its subagents performed this work; Claude Code was not invoked. No commits/pushes.
+
+Task 003 choices remain: count-based allocation distance subtracting unavoidable roster imbalance, normal SD 2, draw clipped to 0–10. `docs/local-experiments.md` is the agent execution workflow. The real test completed 28 participant decisions via native Ollama, launched through the controller MCP interface; participants do not yet receive MCP tools. Do not repeat paid/large runs or restart completed work without a new assignment.
+
+The user authorized generalizing the completed fixture and moving C2-specific code into `c2.py`. Read `docs/tasks/002-general-runtime.md` and `docs/runtime.md` for the resulting API and evidence. Preserve all task 001 behavior while extending generic code; do not reimplement the completed stories.
+
+Task 001 is complete: one controlled C2 play using five scripted agents, exact factual/masked returns, actual-policy-input recording, detached branching, and configurable scoring over saved traces. Read its Implementation report and Review before changing this baseline. The README contains working Python/CLI commands; proposal 004 records phase-attached communication delivery and the latest user walkthroughs.
+
+Read `AGENTS.md`, `docs/design.md`, the task brief, and `examples/c2/single-play-fixture.json`. Use `docs/cases/c2.md` for phase and observation details. `docs/cases/c3.md` describes an intentionally open extension example, not another implementation task.
+
+Current implementation owner: Codex, with independent read-only subagent review. A later implementer can continue through the same file-based protocol. Do not restart task 001 from scratch or expand into paid model calls without a follow-up assignment.
+
+## Definition of completion
+
+The task's required checks pass, the headless fixture can be reproduced from the documented command, and the Implementation report identifies the source tested, actual check results, and any deviations. Task 002 is the bounded generalization after the single-play fixture. Repeated stochastic plays and rolling terminal rules are implemented; a complete football possession with downs/field position is not. Arbitrary natural-language mechanism compilation, hosted participant adapters and the complete research framework remain future work.
+
+Use the existing local `.venv` or install the pinned project dependencies. `pyproject.toml`, `src/cincog` and `tests` now provide the runnable package and checks. No paid model calls are required by the fixture.
+
+## Local coordination
+
+Shared files are the optional cross-tool handoff interface. No automatic Claude Code dispatch is installed. If the user launches Claude Code, it can read this assignment and record its work here; Codex can review the resulting diff. The browser watches experiment records, not external coding-agent sessions. See `docs/workflow.md`.
+
+The setup itself does not start implementation, create a commit, or publish anything. Launch an existing Claude Code session in this repository and point it to this handoff; task 010 removed the unused launcher script.

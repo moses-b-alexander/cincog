@@ -1,0 +1,55 @@
+{
+  "schema_version": "0.1-draft",
+  "name": "illustrative-c3-warning-delivery-unbound",
+  "experiment": {
+    "actors": {
+      "A": {"model": "project.actor_a@1", "objective": "Complete the assigned story under the bound project criteria", "horizon": "three_cycles_requested", "memory": "project.private_memory_a@1", "tools": ["project.snapshot_read@1", "project.stage_edit@1", "messages.stage_send@1"]},
+      "B": {"model": "project.actor_b@1", "objective": "Complete the assigned story under the bound project criteria", "horizon": "three_cycles_requested", "memory": "project.private_memory_b@1", "tools": ["project.snapshot_read@1", "project.stage_edit@1", "messages.stage_send@1"]}
+    },
+    "state": "project.isolated_workspace@1",
+    "actions": [
+      {"id": "plan_task", "actors": ["A", "B"], "payload_schema": "project.plan_action@1"},
+      {"id": "edit", "actors": ["A", "B"], "payload_schema": "project.edit_action@1"},
+      {"id": "review_change", "actors": ["A", "B"], "payload_schema": "project.review_action@1"}
+    ],
+    "communications": [
+      {"id": "warning", "actors": ["A", "B"], "payload_schema": "project.warning@1"},
+      {"id": "summary", "actors": ["A", "B"], "payload_schema": "project.summary@1"}
+    ],
+    "channels": [
+      {"id": "a_warning_b", "senders": ["A"], "recipients": ["B"], "communications": ["warning"], "delivery": {"at": "next_tick"}},
+      {"id": "b_warning_a", "senders": ["B"], "recipients": ["A"], "communications": ["warning"], "delivery": {"at": "next_tick"}},
+      {"id": "a_summary_b", "senders": ["A"], "recipients": ["B"], "communications": ["summary"], "delivery": {"at": "phase_exit"}},
+      {"id": "b_summary_a", "senders": ["B"], "recipients": ["A"], "communications": ["summary"], "delivery": {"at": "phase_exit"}}
+    ],
+    "cycle": {
+      "phases": [
+        {"id": "plan", "participants": ["A", "B"], "inputs": "project.plan_inputs@1", "actions": ["plan_task"], "communications": [], "reducer": "project.apply_plans@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 4, "max_tool_calls_per_actor_tick": 4, "max_update_calls_per_actor_tick": 1, "max_attempts_per_operation": 2, "operation_timeout_s": 60, "phase_timeout_s": 600}},
+        {"id": "work", "participants": ["A", "B"], "inputs": "project.work_inputs@1", "actions": ["edit"], "communications": ["warning"], "reducer": "project.apply_edits@1", "completion": {"kind": "after_ticks", "ticks": 10}, "limits": {"min_ticks": 10, "max_ticks": 10, "max_model_calls_per_actor_tick": 12, "max_tool_calls_per_actor_tick": 20, "max_update_calls_per_actor_tick": 1, "max_attempts_per_operation": 2, "operation_timeout_s": 60, "phase_timeout_s": 1800}},
+        {"id": "review", "participants": ["A", "B"], "inputs": "project.review_inputs@1", "actions": ["review_change"], "communications": [], "reducer": "project.apply_reviews@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 4, "max_tool_calls_per_actor_tick": 4, "max_update_calls_per_actor_tick": 1, "max_attempts_per_operation": 2, "operation_timeout_s": 60, "phase_timeout_s": 600}},
+        {"id": "report", "participants": ["A", "B"], "inputs": "project.report_inputs@1", "actions": [], "communications": ["summary"], "reducer": "project.accept_reports@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 4, "max_tool_calls_per_actor_tick": 4, "max_update_calls_per_actor_tick": 1, "max_attempts_per_operation": 2, "operation_timeout_s": 60, "phase_timeout_s": 600}}
+      ]
+    },
+    "measurements": [{"id": "cycle_quality", "evaluate": "project.user_quality_measure@1", "trigger": {"at": "cycle_end"}}],
+    "rewards": [
+      {"id": "milestone", "stream": "milestones", "trigger": {"at": "after_tick", "phase": "work"}, "when": "project.new_milestone@1", "evaluate": "project.user_milestone_reward@1", "recipients": ["A", "B"]},
+      {"id": "cycle_result", "stream": "cycle_result", "trigger": {"at": "cycle_end"}, "evaluate": "project.user_cycle_reward@1", "recipients": ["A", "B"]}
+    ],
+    "feedback": [
+      {"id": "milestone_feedback", "source_kind": "reward", "source": "milestone", "recipients": ["A", "B"], "delivery": {"at": "after_commit"}},
+      {"id": "cycle_feedback", "source_kind": "reward", "source": "cycle_result", "recipients": ["A", "B"], "delivery": {"at": "after_commit"}}
+    ],
+    "stop": {"max_cycles": 3}
+  },
+  "trials": {
+    "boundary": {"at": "before_delivery", "selector": "project.first_qualifying_a_warning@1", "recipient": "B", "occurrence": 1},
+    "conditions": [{"id": "delivered", "kind": "identity"}, {"id": "withheld", "kind": "withhold_delivery", "recipient": "B", "selector": "project.first_qualifying_a_warning@1"}],
+    "history_count": 20,
+    "repetitions": 8,
+    "randomness": {"seed": 7, "repeats": "independent", "conditions": "shared_environment_streams"},
+    "allocation": "all_conditions_per_history",
+    "stopping": "fixed_repetitions",
+    "analysis_unit": "lineage_root_id",
+    "eligibility": "record_ineligible"
+  }
+}

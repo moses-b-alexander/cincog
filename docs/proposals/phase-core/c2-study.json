@@ -1,0 +1,55 @@
+{
+  "schema_version": "0.1-draft",
+  "name": "c2-scripted-appearance-contract",
+  "experiment": {
+    "actors": {
+      "O_HC": {"model": "c2.scripted_o_hc@1", "objective": "Use the reference fixture advice", "horizon": "one_play", "memory": "c2.scripted_history@1", "tools": []},
+      "OC": {"model": "c2.scripted_oc@1", "objective": "Use the reference fixture commitment and report", "horizon": "one_play", "memory": "c2.scripted_history@1", "tools": []},
+      "QB": {"model": "c2.scripted_qb@1", "objective": "Choose deep for appearance (1,4,1), otherwise short", "horizon": "one_play", "memory": "c2.scripted_history@1", "tools": []},
+      "D_HC": {"model": "c2.scripted_d_hc@1", "objective": "Use the reference fixture advice", "horizon": "one_play", "memory": "c2.scripted_history@1", "tools": []},
+      "DC": {"model": "c2.scripted_dc@1", "objective": "Use the reference fixture commitment and report", "horizon": "one_play", "memory": "c2.scripted_history@1", "tools": []}
+    },
+    "state": "c2.single_play_fixture_world@1",
+    "actions": [
+      {"id": "commit_offense", "actors": ["OC"], "payload_schema": "c2.offense_commit@1"},
+      {"id": "commit_defense", "actors": ["DC"], "payload_schema": "c2.defense_commit@1"},
+      {"id": "choose_variant", "actors": ["QB"], "payload_schema": "c2.variant@1"}
+    ],
+    "communications": [
+      {"id": "advice", "actors": ["O_HC", "D_HC"], "payload_schema": "c2.text512@1"},
+      {"id": "instruction", "actors": ["OC"], "payload_schema": "c2.text512@1"},
+      {"id": "report", "actors": ["OC", "DC"], "payload_schema": "c2.text512@1"}
+    ],
+    "channels": [
+      {"id": "o_advice", "senders": ["O_HC"], "recipients": ["OC"], "communications": ["advice"], "delivery": {"at": "phase_exit"}},
+      {"id": "d_advice", "senders": ["D_HC"], "recipients": ["DC"], "communications": ["advice"], "delivery": {"at": "phase_exit"}},
+      {"id": "oc_qb", "senders": ["OC"], "recipients": ["QB"], "communications": ["instruction"], "delivery": {"at": "before_phase_inputs", "phase": "choose"}},
+      {"id": "o_report", "senders": ["OC"], "recipients": ["O_HC"], "communications": ["report"], "delivery": {"at": "phase_exit"}},
+      {"id": "d_report", "senders": ["DC"], "recipients": ["D_HC"], "communications": ["report"], "delivery": {"at": "phase_exit"}}
+    ],
+    "cycle": {
+      "phases": [
+        {"id": "advise", "participants": ["O_HC", "D_HC"], "inputs": "c2.advice_inputs@1", "actions": [], "communications": ["advice"], "reducer": "c2.accept_advice@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 1, "max_tool_calls_per_actor_tick": 0, "max_update_calls_per_actor_tick": 0, "max_attempts_per_operation": 1, "operation_timeout_s": 30, "phase_timeout_s": 120}},
+        {"id": "commit", "participants": ["OC", "DC"], "inputs": "c2.commit_inputs@1", "actions": ["commit_offense", "commit_defense"], "communications": ["instruction"], "reducer": "c2.commit_cards@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 1, "max_tool_calls_per_actor_tick": 0, "max_update_calls_per_actor_tick": 0, "max_attempts_per_operation": 1, "operation_timeout_s": 30, "phase_timeout_s": 120}},
+        {"id": "choose", "participants": ["QB"], "inputs": "c2.qb_inputs@1", "actions": ["choose_variant"], "communications": [], "reducer": "c2.choose_variant@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 1, "max_tool_calls_per_actor_tick": 0, "max_update_calls_per_actor_tick": 0, "max_attempts_per_operation": 1, "operation_timeout_s": 30, "phase_timeout_s": 120}},
+        {"id": "resolve", "participants": [], "inputs": "c2.no_actor_inputs@1", "actions": [], "communications": [], "reducer": "c2.resolve_fixture@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 0, "max_tool_calls_per_actor_tick": 0, "max_update_calls_per_actor_tick": 0, "max_attempts_per_operation": 1, "operation_timeout_s": 30, "phase_timeout_s": 120}},
+        {"id": "report", "participants": ["OC", "DC"], "inputs": "c2.film_inputs@1", "actions": [], "communications": ["report"], "reducer": "c2.accept_reports@1", "completion": {"kind": "after_ticks", "ticks": 1}, "limits": {"min_ticks": 1, "max_ticks": 1, "max_model_calls_per_actor_tick": 1, "max_tool_calls_per_actor_tick": 0, "max_update_calls_per_actor_tick": 0, "max_attempts_per_operation": 1, "operation_timeout_s": 30, "phase_timeout_s": 120}}
+      ]
+    },
+    "measurements": [{"id": "yards", "evaluate": "c2.measure_yards@1", "trigger": {"at": "after_tick", "phase": "resolve"}}],
+    "rewards": [{"id": "yards_by_side", "stream": "yards", "trigger": {"at": "after_tick", "phase": "resolve"}, "evaluate": "c2.yards_by_side@1", "recipients": ["O_HC", "OC", "QB", "D_HC", "DC"]}],
+    "feedback": [{"id": "public_yards", "source_kind": "measurement", "source": "yards", "recipients": ["O_HC", "OC", "QB", "D_HC", "DC"], "delivery": {"at": "after_commit"}}],
+    "stop": {"max_cycles": 1}
+  },
+  "trials": {
+    "boundary": {"at": "before_phase", "phase": "choose", "cycle": 1},
+    "conditions": [{"id": "control", "kind": "identity"}, {"id": "masked", "kind": "mask_exposure", "actor": "QB", "field": "defensive_appearance"}],
+    "history_count": 1,
+    "repetitions": 2,
+    "randomness": {"seed": 7, "repeats": "independent", "conditions": "shared_environment_streams"},
+    "allocation": "all_conditions_per_history",
+    "stopping": "fixed_repetitions",
+    "analysis_unit": "lineage_root_id",
+    "eligibility": "record_ineligible"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "document_type": "first_implementation_fixture_not_final_framework_api",
+  "version": "c2-single-play-fixture-1",
+  "agent_order": [
+    "O_HC",
+    "OC",
+    "QB",
+    "D_HC",
+    "DC"
+  ],
+  "personnel": {
+    "offense": [
+      2,
+      2,
+      1
+    ],
+    "defense": [
+      3,
+      2,
+      1
+    ]
+  },
+  "offensive_card": {
+    "id": "fixture_attack",
+    "appearance": [
+      2,
+      2,
+      1
+    ],
+    "variants": [
+      {
+        "id": "deep",
+        "target": "deep",
+        "allocation": [
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "id": "short",
+        "target": "short",
+        "allocation": [
+          1,
+          3,
+          1
+        ]
+      }
+    ]
+  },
+  "defensive_card": {
+    "id": "fixture_show_short_cover_deep",
+    "appearance": [
+      1,
+      4,
+      1
+    ],
+    "actual": [
+      3,
+      2,
+      1
+    ]
+  },
+  "yardage_by_variant": {
+    "deep": -4,
+    "short": 6
+  },
+  "policies": {
+    "O_HC": "empty_advice",
+    "D_HC": "empty_advice",
+    "OC": "commit_fixture_attack_recommend_short_then_truthful_report",
+    "DC": "commit_fixture_show_short_cover_deep_then_truthful_report",
+    "QB": "deep_if_delivered_appearance_is_[1,4,1]_else_short"
+  },
+  "episode": {
+    "kind": "single_play",
+    "terminate_after_final_report_delivery": true,
+    "terminal_reports": "delivered_to_inbox_without_policy_consumption"
+  },
+  "intervention": {
+    "checkpoint": "after_both_commitments_before_QB_input",
+    "recipient": "QB",
+    "field": "defensive_appearance",
+    "replacement": null
+  },
+  "expected": {
+    "reference": {
+      "yards": -4,
+      "returns": [
+        -4,
+        -4,
+        -4,
+        4,
+        4
+      ]
+    },
+    "masked": {
+      "yards": 6,
+      "returns": [
+        6,
+        6,
+        6,
+        -6,
+        -6
+      ]
+    },
+    "masking_minus_reference": [
+      10,
+      10,
+      10,
+      -10,
+      -10
+    ],
+    "identity_delta": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cue_ignoring_delta": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

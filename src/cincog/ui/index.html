@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cincog · Experiment room</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header class="masthead"><a class="brand" href="#workflow" aria-label="Cincog workflow">cincog<span>Communication in coordinated games</span></a><div class="connection"><span id="connection">Connecting to local records</span><small id="refreshed">Waiting for first update</small></div></header>
+<main>
+<div class="intro"><div><p class="eyebrow">RESEARCH WORKSPACE / LOCAL</p><h1>Experiment room<span class="accent">.</span></h1><p>Follow decisions, trace conversations, inspect what each agent actually received.</p></div><button id="pause" class="secondary">Pause refresh</button></div>
+<p id="error" role="alert" hidden></p>
+<nav id="experiments" class="experiment-tabs" aria-label="Experiments" role="tablist"></nav>
+<details id="deleted-experiments" hidden><summary id="deleted-summary">Previously hidden experiments</summary><p>Hidden using the older Delete control. Restore the view or permanently delete its saved files.</p><div id="deleted-list"></div></details>
+<div id="empty" class="empty" hidden><h2>No experiments to show</h2><p>Run an experiment with Python or MCP. New records appear here as recording begins.</p><code>python -m cincog execute my-plan.json --output runs</code><p id="watch-root"></p></div>
+<section id="workspace" hidden>
+<div class="experiment-heading"><div><p class="eyebrow" id="identity"></p><h2 id="experiment-name"></h2><p id="experiment-description"></p></div><div class="experiment-actions"><a id="export" class="secondary-export" download>Export data ↗</a><button id="delete-experiment" class="delete-button">Delete</button></div></div>
+<nav class="view-tabs" aria-label="Experiment views" role="tablist"><button role="tab" aria-selected="true" data-view="overview">Overview</button><button role="tab" aria-selected="false" data-view="results">Post-experiment</button><button role="tab" aria-selected="false" data-view="calls">Participant calls</button><button role="tab" aria-selected="false" data-view="messages">Messages</button><button role="tab" aria-selected="false" data-view="architecture">Agents & channels</button></nav>
+<div id="warnings" role="status"></div>
+<div id="overview" class="view" role="tabpanel"></div>
+<div id="results" class="view" role="tabpanel" hidden></div>
+<div id="calls" class="view" role="tabpanel" hidden><div class="section-heading"><div><h3>Every participant decision</h3><p>One row per decision. Model retries stay inside that row.</p></div><div class="filters"><label>Phase<select id="phase-filter"><option value="">All phases</option></select></label><label>Actor<select id="actor-filter"><option value="">All actors</option></select></label></div></div><div id="call-table"></div></div>
+<div id="messages" class="view" role="tabpanel" hidden></div>
+<div id="architecture" class="view" role="tabpanel" hidden></div>
+<footer><span id="source-path"></span><span>Researcher view · includes private agent context</span></footer>
+</section>
+<section id="framework" hidden aria-label="Cincog framework documentation"></section>
+</main>
+<dialog id="inspector"><div class="dialog-head"><div><p class="eyebrow">ACTUAL RECORDED DECISION</p><h2 id="inspect-title"></h2></div><button id="close-inspector" aria-label="Close decision details">✕</button></div><div id="inspect-body"></div></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Delete experiment?</h2><p id="delete-description"></p><p>You’ll be asked once more before files are removed from disk.</p><p id="delete-error" role="alert" hidden></p><div class="experiment-actions"><button id="cancel-delete" autofocus>Keep experiment</button><button id="confirm-delete" class="delete-button">Delete</button></div></dialog>
+<dialog id="permanent-delete-dialog" aria-labelledby="permanent-delete-title"><h2 id="permanent-delete-title">Are you sure?</h2><p id="permanent-delete-description"></p><p><strong>This permanently deletes the saved files. It cannot be undone.</strong></p><p id="permanent-delete-error" role="alert" hidden></p><div class="experiment-actions"><button id="cancel-permanent-delete" autofocus>Keep experiment</button><button id="confirm-permanent-delete" class="delete-button">Yes, I’m sure — delete permanently</button></div></dialog>
+</body></html>

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cincog"
+version = "0.0.1"
+description = "Phase-based coordination experiments with explicit communication and portable traces"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest==7.4.4"]
+c2 = ["numpy==1.26.4", "gymnasium==1.0.0", "pettingzoo==1.25.0"]
+agents = ["jsonschema==4.26.0"]
+mcp = ["mcp==1.30.0", "jsonschema==4.26.0"]
+
+[project.scripts]
+cincog = "cincog.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cincog = ["data/*.json", "ui/*.html", "ui/*.css", "ui/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

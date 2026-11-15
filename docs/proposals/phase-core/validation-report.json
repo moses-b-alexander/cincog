@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-12",
+  "scope": "Document schema and selected semantic checks only; no binding resolution, agent execution, MCP server, environment or browser runtime tested",
+  "python": "3.12.7",
+  "jsonschema": "4.23.0",
+  "source": {
+    "base_commit": "4215703cb7b24764dd2a72718c557500ea082230",
+    "state": "uncommitted proposal artifacts; base commit is not the tested implementation",
+    "sha256": {
+      "study.schema.json": "1cbcb5970d1e2da7b0d3a0006800769adcd5f141c8c2536cde47b22865d3b0d4",
+      "c2-study.json": "560721dcb0c0e6344b88125fa69da0f43f5a30793c67fa3fd54d9432bcf53fca",
+      "c3-study.proposed.json": "ce7929bb394d15e93c8eac23b04b698730beb351f29f7ab26cd702c5dc7dca3a",
+      "check_contract.py": "32ef874b49a410e38457ee1e8ed22fb297121e1b7cbd738138a27781353836f6"
+    }
+  },
+  "valid_examples": [
+    "c2-study.json",
+    "c3-study.proposed.json"
+  ],
+  "negative_cases_rejected": 17,
+  "cases": [
+    {
+      "case": "branching phase edge",
+      "result": "rejected",
+      "codes": [
+        "SCHEMA"
+      ]
+    },
+    {
+      "case": "duplicate phase",
+      "result": "rejected",
+      "codes": [
+        "DUPLICATE_ID"
+      ]
+    },
+    {
+      "case": "inverted tick bounds",
+      "result": "rejected",
+      "codes": [
+        "INVALID_TICK_BOUNDS",
+        "UNREACHABLE_COMPLETION"
+      ]
+    },
+    {
+      "case": "missing operation timeout",
+      "result": "rejected",
+      "codes": [
+        "SCHEMA"
+      ]
+    },
+    {
+      "case": "infinite operation timeout",
+      "result": "rejected",
+      "codes": [
+        "NONFINITE_NUMBER"
+      ]
+    },
+    {
+      "case": "numeric overflow timeout",
+      "result": "rejected",
+      "codes": [
+        "NONFINITE_NUMBER"
+      ]
+    },
+    {
+      "case": "unreachable fixed completion",
+      "result": "rejected",
+      "codes": [
+        "UNREACHABLE_COMPLETION"
+      ]
+    },
+    {
+      "case": "unknown participant",
+      "result": "rejected",
+      "codes": [
+        "UNKNOWN_REFERENCE"
+      ]
+    },
+    {
+      "case": "action communication collision",
+      "result": "rejected",
+      "codes": [
+        "EVENT_KIND_COLLISION",
+        "UNKNOWN_REFERENCE"
+      ]
+    },
+    {
+      "case": "unknown delivery phase",
+      "result": "rejected",
+      "codes": [
+        "UNKNOWN_PHASE"
+      ]
+    },
+    {
+      "case": "unknown reward recipient",
+      "result": "rejected",
+      "codes": [
+        "UNKNOWN_REFERENCE"
+      ]
+    },
+    {
+      "case": "unknown feedback source",
+      "result": "rejected",
+      "codes": [
+        "UNKNOWN_FEEDBACK_SOURCE"
+      ]
+    },
+    {
+      "case": "missing control",
+      "result": "rejected",
+      "codes": [
+        "CONTROL_REQUIRED"
+      ]
+    },
+    {
+      "case": "boundary past stop",
+      "result": "rejected",
+      "codes": [
+        "UNREACHABLE_BOUNDARY"
+      ]
+    },
+    {
+      "case": "wrong exposure actor",
+      "result": "rejected",
+      "codes": [
+        "INTERVENTION_PARTICIPANT"
+      ]
+    },
+    {
+      "case": "no permitted phase emitter",
+      "result": "rejected",
+      "codes": [
+        "UNREACHABLE_EVENT"
+      ]
+    },
+    {
+      "case": "delivery intervention at phase boundary",
+      "result": "rejected",
+      "codes": [
+        "INTERVENTION_BOUNDARY"
+      ]
+    },
+    {
+      "case": "separate terminal-reward variant",
+      "result": "valid document; not C2 reference semantics"
+    }
+  ],
+  "additional_checks": [
+    "nonstandard Infinity rejected at parse",
+    "nonstandard NaN rejected at parse",
+    "duplicate JSON properties rejected",
+    "unknown scalar actor error points to actual field"
+  ]
+}
