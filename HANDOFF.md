@@ -1,6 +1,6 @@
 # Current handoff
 
-This branch holds the C4 nagini experiment. Open [the example and run instructions](examples/c4/README.md) or [the three-branch results](docs/tasks/027-c4-three-branches.md).
+This branch contains the JSON-only Python, Nagini and LangGraph prototype for C4 and fixed-personnel C2. The [current example](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
 
 Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.
 

@@ -1,5 +1,7 @@
 # Cincog — Communication IN Coordinated Games
 
+On this branch, start with the [JSON action prototype](examples/json_agents/README.md) for C4 and fixed-personnel C2, or read its [verification boundaries and experimental results](docs/tasks/029-json-agent-contracts.md).
+
 A headless Python framework for specifying, recording, and comparing multi-agent coordination experiments with user-defined success criteria.
 
 The reusable Python runtime supports user-defined actors, ordered phase cycles, communication channels, scoped observations, sparse rewards, detached continuations and JSON/JSONL tracking. C2 is a case built on that runtime: its rules, policies, scorers and PettingZoo adapter live in `src/cincog/c2.py`. A separate number-relay example uses the same API without importing C2. Both examples need no model account. C3 remains open; C1 follows v0.1.
