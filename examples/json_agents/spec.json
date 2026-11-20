@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "calibration_metric": "exact_assigned_action",
+  "telephone": {
+    "case": "C4", "version": 1, "arms": ["whole", "elide_first", "elide_second"],
+    "objective": {"metric": "exact_recovery", "direction": "maximize", "horizon": 1}
+  },
+  "spatial": {
+    "case": "C2", "version": 1, "profile": "hybrid",
+    "offense": [2,1,0,0,0,0,0,0,2],
+    "defense": [0,0,0,0,0,0,0,0,6],
+    "defensive_appearance": [0,0,0,0,0,0,0,0,6],
+    "objective": {"metric": "fraction_of_four_play_windows_at_least_10_yards", "direction": "maximize", "horizon": 4}
+  }
+}
