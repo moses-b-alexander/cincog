@@ -22,6 +22,13 @@ from .contracts import (
 from .kernel import cell_after
 
 
+def public_qb_rules(spec: SpatialSpec) -> dict[str, Any]:
+    initial = SpatialWorld(
+        profile=spec.profile, plays=spec.objective.horizon
+    ).initial_input("QB")
+    return {"board": initial["board"], "yardage": initial["yardage_rule"]}
+
+
 def fragment(arm: Arm, cmd: ChooseWord) -> str:
     modes = {"whole": 0, "elide_first": 2, "elide_second": 1}
 
@@ -33,6 +40,9 @@ def fragment(arm: Arm, cmd: ChooseWord) -> str:
 
     word = cmd.args.word
     value = project(modes[arm], encode(word[:4]), encode(word[4:]))
+    width = 8 if arm == "whole" else 4
+    if type(value) is not int or not 0 <= value < 26**width:
+        raise RuntimeError("projection returned an invalid encoded fragment")
     chars = []
     for _ in range(8 if arm == "whole" else 4):
         value, digit = divmod(value, 26)

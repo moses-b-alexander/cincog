@@ -26,7 +26,9 @@ from .contracts import (
     ReceiverView,
     SenderView,
     WordArgs,
+    json_types_match,
     load_spec,
+    strict_json,
 )
 from .engine import (
     Call,
@@ -98,21 +100,26 @@ def write(path: Path, value: Any) -> None:
     temp.replace(path)
 
 
-def trial(engine: Engine, identity: str, rep: int, world_seed: int) -> dict[str, Any]:
+def trial(
+    engine: Engine,
+    identity: str,
+    rep: int,
+    world_seed: int,
+    evidence: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     spec = engine.spec
-    events = []
+    events = [] if evidence is None else evidence
 
-    def ask(label, view, assigned=None, yardage=None):
+    def ask(label, view, assigned=None):
         # Independent fresh requests; receivers share a seed across counterfactual deliveries.
-        offset = (
-            2
-            if label.startswith("C4/C/")
-            else {"C4/calibration": 0, "C4/A": 1, "C2/calibration": 3}.get(
-                label, 10 + len(events)
-            )
-        )
+        if label.startswith("C4/C/"):
+            offset = 2
+        elif label.startswith("C2/free/"):
+            offset = 15 + int(label.rsplit("/", 1)[1])
+        else:
+            offset = {"C4/calibration": 0, "C4/A": 1, "C2/calibration": 3}[label]
         action, event = engine.decide(
-            f"{identity}/{label}", 61001 + rep * 100 + offset, view, assigned, yardage
+            f"{identity}/{label}", 61001 + rep * 100 + offset, view, assigned
         )
         events.append(event)
         return action
@@ -134,18 +141,22 @@ def trial(engine: Engine, identity: str, rep: int, world_seed: int) -> dict[str,
         guess = ask("C4/C/" + arm, ReceiverView(role="C", fragment=clue))
         if guess is not None and not isinstance(guess, ChooseWord):
             raise TypeError("unexpected receiver command")
+        score = None
+        if guess is not None:
+            score = exact(sender, guess)
+            if type(score) is not bool:
+                raise RuntimeError("exact recovery must return a Boolean")
         arms[arm] = {
             "fragment": clue,
             "status": events[-1]["status"],
-            "score": None if guess is None else exact(sender, guess),
+            "score": score,
         }
 
     def qb_turn(world, label, assigned=None):
         prepare(world, spec.spatial)
         key = f"{identity}/{label}"
         pending = issue(world, key)
-        rules = world.initial_input("QB")["yardage_rule"]
-        cmd = ask(label, pending.view, assigned, rules)
+        cmd = ask(label, pending.view, assigned)
         if cmd is None:
             return None
         if not isinstance(cmd, (MovePerson, DoNothing)):
@@ -160,6 +171,10 @@ def trial(engine: Engine, identity: str, rep: int, world_seed: int) -> dict[str,
         )
 
     coords = ASSIGNED_MOVES[rep]
+    if coords is not None and not spec.spatial.offense[coords[0]]:
+        source = next(i for i, count in enumerate(spec.spatial.offense) if count)
+        dest = coords[1] if coords[1] != source else (source + 1) % 9
+        coords = source, dest
     assigned_qb = (
         DoNothing(action="do_nothing", args=EmptyArgs())
         if coords is None
@@ -226,7 +241,7 @@ def replay(record, spec, assignment, plan, rep, world_seed):
         rep,
         world_seed,
     )
-    if result != record["trial"] or next(stream, None) is not None:
+    if not json_types_match(result, record["trial"]) or next(stream, None) is not None:
         raise ValueError("replay mismatch")
 
 
@@ -240,8 +255,8 @@ def make_engine(spec: Experiment, model: str, plan: dict, provider: Provider) ->
     )
 
 
-def main(action: str, output: Path):
-    spec = load_spec(SPEC)
+def main(action: str, output: Path, spec_path: Path = SPEC):
+    spec = load_spec(spec_path)
     plan = json.loads(PLAN.read_text(encoding="utf8"))
     source = fingerprints()
     output.mkdir(parents=True, exist_ok=True)
@@ -273,12 +288,28 @@ def main(action: str, output: Path):
             world_seed = 91001 + rep
             f = output / (a["id"] + ".json")
             if action == "run" and not f.exists():
-                result = trial(
-                    make_engine(spec, a["model"], plan, HTTPProvider(client)),
-                    a["id"],
-                    rep,
-                    world_seed,
-                )
+                evidence: list[dict[str, Any]] = []
+                try:
+                    result = trial(
+                        make_engine(spec, a["model"], plan, HTTPProvider(client)),
+                        a["id"],
+                        rep,
+                        world_seed,
+                        evidence,
+                    )
+                except Exception as exc:
+                    write(
+                        output / f"{a['id']}.failed-{uuid4().hex}.json",
+                        {
+                            "model": a["model"],
+                            "spec": spec.model_dump(mode="json"),
+                            "source": source,
+                            "id": a["id"],
+                            "error": repr(exc),
+                            "attempted_decisions": evidence,
+                        },
+                    )
+                    raise
                 record = {
                     "model": a["model"],
                     "spec": spec.model_dump(mode="json"),
@@ -286,10 +317,12 @@ def main(action: str, output: Path):
                     "trial": result,
                 }
                 write(f, record)
-            record = json.loads(f.read_text(encoding="utf8"))
+            record = strict_json(f.read_text(encoding="utf8"))
+            if not isinstance(record, dict):
+                raise TypeError("invalid experiment record")
             if (
                 record["model"] != a["model"]
-                or record["spec"] != spec.model_dump(mode="json")
+                or not json_types_match(record["spec"], spec.model_dump(mode="json"))
                 or record["source"] != source
             ):
                 raise ValueError("different model, experiment or tested source")
@@ -315,5 +348,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("run", "check"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--spec", type=Path, default=SPEC)
     args = parser.parse_args()
-    main(args.action, args.output)
+    main(args.action, args.output, args.spec)

@@ -11,6 +11,7 @@ from typing import Any, TypedDict
 import httpx
 from langgraph.graph import END, START, StateGraph
 
+from .cases import public_qb_rules
 from .contracts import (
     QB_ACTION,
     WORD_ACTION,
@@ -46,12 +47,11 @@ def render(
     view: View,
     assignment: AgentAction | None,
     retry: bool,
-    yardage: dict[str, Any] | None,
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
     if isinstance(view, QuarterbackView):
         schema = QB_ACTION.json_schema()
-        if yardage is None or isinstance(assignment, ChooseWord):
-            raise ValueError("invalid QB prompt configuration")
+        if isinstance(assignment, ChooseWord):
+            raise TypeError("invalid QB prompt configuration")
         task = (
             "Choose a legal offensive action. The defense has committed. Moves use zero-based cell indices. "
             "An unchanged formation requires do_nothing with empty args. Four-play windows overlap; "
@@ -59,20 +59,21 @@ def render(
         )
         public = {
             "objective": spec.spatial.objective.model_dump(),
-            "yardage_rules": yardage,
+            "game_rules": public_qb_rules(spec.spatial),
         }
     else:
         schema = WORD_ACTION.json_schema()
-        if yardage is not None or (
-            assignment is not None and not isinstance(assignment, ChooseWord)
-        ):
+        if assignment is not None and not isinstance(assignment, ChooseWord):
             raise ValueError("invalid telephone prompt configuration")
         task = (
             "Choose the original word given the received fragment."
             if isinstance(view, ReceiverView)
             else "Choose a word for the other player to recover."
         )
-        public = {"objective": spec.telephone.objective.model_dump()}
+        public = {
+            "objective": spec.telephone.objective.model_dump(),
+            "channel": "The receiver sees the whole word, its first four letters or its last four letters.",
+        }
     if assignment is not None:
         public = {
             "objective": {
@@ -87,6 +88,11 @@ def render(
             task = f"Move exactly one person from cell {assignment.args.from_cell} to cell {assignment.args.to_cell}."
         elif isinstance(assignment, DoNothing):
             task = "Keep the current personnel exactly where they are."
+    if isinstance(view, QuarterbackView):
+        public["action_rules"] = (
+            "move_person transfers one person from an occupied source to a different cell. "
+            "do_nothing keeps all counts and consumes one turn."
+        )
     system = (
         "Submit exactly one JSON object with required fields action and args. "
         "Use this response schema: " + canonical(schema)
@@ -177,7 +183,6 @@ class State(TypedDict):
     seed: int
     view: View
     assigned: AgentAction | None
-    yardage: dict[str, Any] | None
     attempts: list[dict[str, Any]]
     action: AgentAction | None
     status: str
@@ -204,9 +209,7 @@ class Engine:
 
     def _attempt(self, s: State) -> dict[str, Any]:
         n = len(s["attempts"]) + 1
-        messages, schema = render(
-            self.spec, s["view"], s["assigned"], n > 1, s["yardage"]
-        )
+        messages, schema = render(self.spec, s["view"], s["assigned"], n > 1)
         req = {
             "model": self.model,
             "stream": False,
@@ -257,7 +260,6 @@ class Engine:
         seed: int,
         view: View,
         assigned: AgentAction | None = None,
-        yardage: dict[str, Any] | None = None,
     ) -> tuple[AgentAction | None, dict[str, Any]]:
         state = self.graph.invoke(
             {
@@ -265,7 +267,6 @@ class Engine:
                 "seed": seed,
                 "view": view,
                 "assigned": assigned,
-                "yardage": yardage,
                 "attempts": [],
                 "action": None,
                 "status": "pending",
