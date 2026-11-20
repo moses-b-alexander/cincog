@@ -1,5 +1,7 @@
 # Current handoff
 
+This branch holds the C4 nagini experiment. Open [the example and run instructions](examples/c4/README.md) or [the three-branch results](docs/tasks/027-c4-three-branches.md).
+
 Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.
 
 Delivery update, 15 November 2026: the user authorized review, commit and push of the existing implementation on `feat/001-c2-branching` to `origin`, using this checkout. See [task 012](docs/tasks/012-review-commit-push.md) for current verification, independent review and the narrow concurrency-binding fix. Use Git history for the delivered commit identity. Earlier statements about uncommitted work and no pushes describe the historical tasks, not the current authorization. Local experiment records remain ignored and must be preserved.
