@@ -162,6 +162,8 @@ def main():
                 "block": trial,
                 "exchanges": exchanges,
             }
+            # Audit the portable JSON representation on both live collection and offline replay.
+            record = json.loads(json.dumps(record))
             # Retain infrastructure-failure evidence separately so the assignment can be retried.
             try:
                 audit(assignment, plan, record)
