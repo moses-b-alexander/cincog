@@ -13,7 +13,6 @@ from langgraph.graph import END, START, StateGraph
 
 from .cases import public_qb_rules
 from .contracts import (
-    QB_ACTION,
     WORD_ACTION,
     AgentAction,
     ChooseWord,
@@ -24,6 +23,7 @@ from .contracts import (
     ReceiverView,
     View,
     admit,
+    qb_schema,
     strict_json,
 )
 
@@ -49,7 +49,7 @@ def render(
     retry: bool,
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
     if isinstance(view, QuarterbackView):
-        schema = QB_ACTION.json_schema()
+        schema = qb_schema(view)
         if isinstance(assignment, ChooseWord):
             raise TypeError("invalid QB prompt configuration")
         task = (

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -152,6 +152,31 @@ class QuarterbackView(Contract):
 
 
 View = SenderView | ReceiverView | QuarterbackView
+
+
+def qb_schema(view: QuarterbackView) -> dict[str, Any]:
+    """Project the current legal endpoints into the provider's closed response vocabulary."""
+    schema = QB_ACTION.json_schema()
+    args = schema["$defs"]["MoveArgs"]
+    source_type = args["properties"]["from_cell"]
+    dest_type = args["properties"]["to_cell"]
+    schema["$defs"]["MoveArgs"] = {
+        "oneOf": [
+            {
+                **args,
+                "properties": {
+                    "from_cell": {**source_type, "const": source},
+                    "to_cell": {
+                        **dest_type,
+                        "enum": [i for i in range(9) if i != source],
+                    },
+                },
+            }
+            for source, count in enumerate(view.offense)
+            if count > 0
+        ]
+    }
+    return schema
 
 
 def no_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
