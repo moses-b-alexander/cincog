@@ -1,0 +1,22 @@
+[
+  ["call", "target", "target", "config"],
+  ["when", "calibration", "target", [
+    ["call", "task", "sender", "target"],
+    ["ask", "reply", "task", "C4/calibration"],
+    ["call", "answer", "chosen", "reply"],
+    ["call", "match", "matched", "answer", "target"]
+  ], "match"],
+  ["call", "task", "sender"],
+  ["ask", "reply", "task", "C4/A"],
+  ["call", "word", "chosen", "reply"],
+  ["each", "rows", "config.arms", "arm", [
+    ["call", "fragment", "clipped", "word", "arm"],
+    ["when", "guess", "word", [
+      ["call", "prompt", "receiver", "fragment"],
+      ["ask", "guess_reply", "prompt", "C4/C/{arm}"],
+      ["call", "answer", "chosen", "guess_reply"]
+    ], "answer"],
+    ["call", "row", "row", "arm", "fragment", "guess", "word"]
+  ], "row"],
+  ["call", "result", "result", "word", "rows", "calibration"]
+]

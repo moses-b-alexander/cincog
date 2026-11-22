@@ -1,0 +1,16 @@
+[
+  ["call", "target", "target", "config"],
+  ["when", "calibration", "target", [
+    ["call", "task", "calibration", "config", "target"],
+    ["ask", "reply", "task", "C2/calibration"],
+    ["call", "match", "calibration_row", "config", "reply", "target"]
+  ], "match"],
+  ["call", "numbers", "numbers", "config.horizon"],
+  ["each", "plays", "numbers", "play", [
+    ["call", "task", "question", "config", "play", "plays"],
+    ["ask", "reply", "task", "C2/free/{play}"],
+    ["call", "row", "resolve", "config", "play", "reply"]
+  ], "row"],
+  ["call", "score", "score", "plays", "config.horizon"],
+  ["call", "result", "result", "plays", "score", "calibration"]
+]
