@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from urllib.request import Request, ProxyHandler, build_opener
 
 from .domain import WORDS
@@ -21,9 +22,12 @@ def scripted(request: dict) -> str:
 
 
 class LocalOllama:
-    def __init__(self, model: str, seed: int):
+    def __init__(self, model: str, seed: int, *, temperature: float = 0):
+        if type(temperature) not in (float, int) or not math.isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be finite and nonnegative")
         self.model = model
         self.seed = seed
+        self.temperature = temperature
         self.wire = []
         self.http = build_opener(ProxyHandler({}))
         self.base = "http://127.0.0.1:11434"
@@ -39,13 +43,13 @@ class LocalOllama:
             raise ValueError(f"model is not installed locally: {self.model}")
         return {"provider": "local_ollama", "model": self.model, "digest": item["digest"],
                 "server": self._get("/api/version")["version"], "seed": self.seed,
-                "temperature": 0, "context": 8192, "output_tokens": 128}
+                "temperature": self.temperature, "context": 8192, "output_tokens": 128}
 
     def __call__(self, request):
         prompt = {k: v for k, v in request.items() if k != "schema"}
         schema = request["schema"]
         body = {"model": self.model, "stream": False, "format": schema,
-                "options": {"seed": self.seed, "temperature": 0, "num_ctx": 8192,
+                "options": {"seed": self.seed, "temperature": self.temperature, "num_ctx": 8192,
                             "num_predict": 128},
                 "messages": [
                     {"role": "system", "content": "Return one JSON action matching this schema. "

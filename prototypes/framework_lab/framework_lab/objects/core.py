@@ -44,11 +44,35 @@ def _record(properties):
 
 
 @dataclass(frozen=True)
+class AsciiTextField:
+    """A bounded, freely composed message. Spaces count; the empty string is valid."""
+
+    name: str
+    max_length: int
+
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("field name must be a nonempty string")
+        if type(self.max_length) is not int or self.max_length < 0:
+            raise ValueError("expected nonnegative integer max_length")
+
+    def accepts(self, value):
+        return (type(value) is str and len(value) <= self.max_length
+                and all(" " <= ch <= "~" for ch in value))
+
+    def schema(self):
+        # 'not' also rules out a final newline in regex implementations where $
+        # can match immediately before one. The host checks every decoded character.
+        return {"type": "string", "maxLength": self.max_length, "pattern": "^[ -~]*$",
+                "not": {"pattern": "[^ -~]"}}
+
+
+@dataclass(frozen=True)
 class Form:
     """A wire action and its exact argument signature."""
 
     name: str
-    fields: tuple[Field, ...] = ()
+    fields: tuple[Field | AsciiTextField, ...] = ()
 
     def __post_init__(self):
         if not isinstance(self.name, str) or not self.name:
