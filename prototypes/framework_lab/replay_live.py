@@ -5,6 +5,7 @@ from importlib import import_module
 import json
 from pathlib import Path
 from zipfile import ZipFile
+from framework_lab.jev import replay as replay_jev
 
 
 def require(condition, description):
@@ -13,6 +14,14 @@ def require(condition, description):
 
 
 def verify(record):
+    if record["binding"]["provider"] == "typesafe_choice":
+        from framework_lab.objects import run
+        require(record["candidate"] == "objects", "Jev candidate")
+        trace = replay_jev(record["binding"], record["wire"],
+                           lambda provider: run(record["case"], provider, record["settings"]))
+        for key, value in trace.items():
+            require(json.dumps(value) == json.dumps(record[key]), key)
+        return Counter(row["status"] for row in trace["decisions"])
     # LocalOllama sends this exact schema in both Ollama format and the system message.
     calls = iter(zip(record["wire"],
                      (a for d in record["decisions"] for a in d["attempts"]), strict=True))
@@ -47,9 +56,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     counts = Counter()
-    with ZipFile(parser.parse_args().archive) as bundle:
-        for name in bundle.namelist():
-            record = json.loads(bundle.read(name))
-            counts.update(verify(record))
-            print(name, "OK")
+    path = parser.parse_args().archive
+    if path.suffix.lower() == ".json":
+        counts.update(verify(json.loads(path.read_text(encoding="utf-8"))))
+    else:
+        with ZipFile(path) as bundle:
+            for name in bundle.namelist():
+                record = json.loads(bundle.read(name))
+                counts.update(verify(record))
+                print(name, "OK")
     print(dict(counts))

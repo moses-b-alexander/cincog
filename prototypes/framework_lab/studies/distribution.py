@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from framework_lab.domain import WORDS
+from framework_lab.jev import JevChoice, replay as replay_jev
 from framework_lab.objects import Decision, Field, Form, Session, View
 from framework_lab.providers import LocalOllama
 
@@ -34,14 +35,13 @@ def decision(fragment):
     return Decision(view, (Form("choose_word", (Field("word", WORDS),)),))
 
 
-def schedule():
+def schedule(models=MODELS):
     """Rotate condition and model order by block. Every trial has its own seed and context."""
     rows = []
     fragments = deliveries(TARGET)
     arms = list(fragments)
     for block in range(SEEDS_PER_CELL):
-        models = MODELS if block % 2 == 0 else MODELS[::-1]
-        for model in models:
+        for model in (models if block % 2 == 0 else models[::-1]):
             for offset in range(len(arms)):
                 arm = arms[(block + offset) % len(arms)]
                 idx = len(rows) + 1
@@ -61,10 +61,17 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def plan():
+def plan(jev_model=None, selection="argmax"):
+    if selection not in ("argmax", "sample") or (jev_model is None and selection != "argmax"):
+        raise ValueError("Jev selection must be argmax or sample")
+    if jev_model is not None and (not isinstance(jev_model, str) or not jev_model.strip()):
+        raise ValueError("supply a Jev model ID")
+    models = (jev_model,) if jev_model else MODELS
+    settings = ({"provider": "typesafe_choice", "selection": selection} if jev_model
+                else {"temperature": TEMPERATURE})
     return {"version": 1, "target": TARGET, "word_bank": list(WORDS),
-            "prompt": INSTRUCTION, "temperature": TEMPERATURE, "models": list(MODELS),
-            "assignments_per_cell": SEEDS_PER_CELL, "assignments": schedule()}
+            "prompt": INSTRUCTION, **settings, "models": list(models),
+            "assignments_per_cell": SEEDS_PER_CELL, "assignments": schedule(models)}
 
 
 def execute(row, provider):
@@ -74,22 +81,34 @@ def execute(row, provider):
     return session.trace({"guess": guess, "exact": guess == TARGET if command else None})
 
 
-def run(out):
-    out.mkdir(parents=True, exist_ok=False)
-    manifest = plan()
-    save(out / "manifest.json", manifest)
+def run(out, jev_model=None, selection="argmax", *, transport=None):
+    manifest = plan(jev_model, selection)
     bindings = {}
-    for model in MODELS:
-        descriptor = LocalOllama(model, 0, temperature=TEMPERATURE).identity()
-        bindings[model] = {k: v for k, v in descriptor.items() if k != "seed"}
+
+    def participant(model, seed):
+        if jev_model:
+            return JevChoice(model, selection=selection, seed=seed, transport=transport)
+        return LocalOllama(model, seed, temperature=TEMPERATURE)
+
+    for model in manifest["models"]:
+        descriptor = participant(model, 0).identity()
+        bindings[model] = {k: v for k, v in descriptor.items() if k not in ("seed", "selection_seed")}
+    out.mkdir(parents=True, exist_ok=False)
+    save(out / "manifest.json", manifest)
     save(out / "models.json", bindings)
     for row in manifest["assignments"]:
-        provider = LocalOllama(row["model"], row["seed"], temperature=TEMPERATURE)
+        provider = participant(row["model"], row["seed"])
+        if jev_model:
+            binding = provider.identity()
+        else:
+            binding = {**bindings[row["model"]], "seed": row["seed"]}
         trace = execute(row, provider)
         save(out / (row["id"] + ".json"), {
-            "assignment": row, "binding": {**bindings[row["model"]], "seed": row["seed"]},
+            "assignment": row, "binding": binding,
             **trace, "wire": provider.wire,
         })
+        if jev_model and any(w.get("status") in (401, 403, 429) for w in provider.wire):
+            break
     return check(out)
 
 
@@ -173,16 +192,32 @@ def summarize(pairs):
 
 def check(out):
     manifest = load(out / "manifest.json")
-    if manifest != plan():
+    jev = manifest.get("provider") == "typesafe_choice"
+    expected = plan(manifest["models"][0], manifest["selection"]) if jev else plan()
+    if manifest != expected:
         raise ValueError("manifest differs from this fixed study")
     bindings = load(out / "models.json")
+    if jev:
+        model = manifest["models"][0]
+        if bindings != {model: {"provider": "typesafe_choice", "model": model,
+                                "selection": manifest["selection"]}}:
+            raise ValueError("provider bindings differ from the manifest")
     pairs = []
     for row in manifest["assignments"]:
         path = out / (row["id"] + ".json")
         record = load(path) if path.exists() else None
         if record is not None:
             try:
-                verify(row, record, bindings[row["model"]])
+                if jev:
+                    seed = row["seed"] if manifest["selection"] == "sample" else None
+                    binding = {**bindings[row["model"]], "selection_seed": seed}
+                    if record["assignment"] != row or record["binding"] != binding:
+                        raise ValueError("assignment or binding mismatch")
+                    trace = replay_jev(binding, record["wire"], lambda p: execute(row, p))
+                    if any(json.dumps(v) != json.dumps(record[k]) for k, v in trace.items()):
+                        raise ValueError("replayed trace differs from saved trace")
+                else:
+                    verify(row, record, bindings[row["model"]])
             except (ValueError, KeyError, IndexError) as exc:
                 raise ValueError(f"{row['id']}: {exc}") from exc
         pairs.append((row, record))
@@ -190,17 +225,44 @@ def check(out):
     for arm, fragment in deliveries(TARGET).items():
         matching = [(r, d) for r, d in pairs if r["arm"] == arm]
         result["pooled_across_models"][fragment] = summarize(matching)
-        for model in MODELS:
-            result["by_model"].setdefault(model, {})[fragment] = summarize(
-                [(r, d) for r, d in matching if r["model"] == model])
+        for model in manifest["models"]:
+            subset = [(r, d) for r, d in matching if r["model"] == model]
+            cell = summarize(subset)
+            if jev:
+                accepted = [d["wire"][-1] for _, d in subset
+                            if d and d["decisions"][0]["status"] == "accepted"]
+                cell["vector_count"] = len(accepted)
+                cell["resolved_models"] = dict(Counter(w["resolved_model"] for w in accepted))
+                cell["mean_probabilities"] = (
+                    {word: sum(w["probabilities"][word] for w in accepted) / len(accepted)
+                     for word in WORDS} if accepted else None)
+            result["by_model"].setdefault(model, {})[fragment] = cell
     save(out / "summary.json", result)
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["run", "check"])
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("mode", choices=["plan", "run", "check"])
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--jev", metavar="MODEL", help="use Jev Choice on the same four arms")
+    parser.add_argument("--selection", choices=("argmax", "sample"))
     args = parser.parse_args()
-    summary = (run if args.mode == "run" else check)(args.output)
+    if args.selection and not args.jev:
+        parser.error("--selection requires --jev")
+    if args.mode == "plan":
+        if args.output:
+            parser.error("plan prints the manifest to standard output")
+        print(json.dumps(plan(args.jev, args.selection or "argmax"), indent=2))
+        raise SystemExit(0)
+    if not args.output or (args.mode == "check" and args.jev):
+        parser.error("supply --output; check reads provider settings from the saved manifest")
+    try:
+        summary = (run(args.output, args.jev, args.selection or "argmax")
+                   if args.mode == "run" else check(args.output))
+    except ValueError as exc:
+        parser.exit(2, f"{exc}\n")
     print(json.dumps(summary["by_model"], indent=2))
+    if args.mode == "run" and args.jev:
+        cells = summary["by_model"][args.jev].values()
+        raise SystemExit(2 if any(c["failed"] or c["not_started_or_unrecorded"] for c in cells) else 0)

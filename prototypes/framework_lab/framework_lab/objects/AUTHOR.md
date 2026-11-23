@@ -55,3 +55,65 @@ any play resolves. Restrict access to full traces when observations are private.
 installed. It records a battery event, scores the same event for lighting and
 saving charge, then runs a new trial with saving charge as the participant goal.
 The recorded call count distinguishes the offline analysis from the rerun.
+
+## Use a Jev System One participant
+
+Import `JevChoice` from `framework_lab.jev` and pass it to the same `Session` or
+baseline `run` that you use with a scripted or Ollama participant. Supply a
+TypeSafe API key through `TYPESAFE_API_KEY` for hosted runs.
+
+```python
+from framework_lab.jev import JevChoice
+from framework_lab.objects import run
+
+participant = JevChoice("jev-1.14.0", selection="argmax")
+trace = run("C2", participant)
+record = {"binding": participant.identity(), **trace, "wire": participant.wire}
+```
+
+The installed CLI writes the full baseline record. In the source study
+directory (`prototypes/framework_lab`), these commands preview a C4 study, run
+it in a new directory and reconstruct its results offline.
+
+```console
+cincog-lab objects C2 --jev jev-1.14.0 --output football.json
+python replay_live.py football.json
+python -m studies.distribution plan --jev jev-1.14.0
+python -m studies.distribution run --jev jev-1.14.0 --output jev-c4
+python -m studies.distribution check --output jev-c4
+```
+
+The four-arm study plans 32 hosted decisions, eight per clue, with the same
+target, bank, order and instructions as the Ollama receiver study. The unfiltered
+64-word vector is available in each successful wire record. Summaries contain
+the mean reported probability per word, the number of contributing vectors,
+the actual selected-word counts, and failure and missing-assignment counts.
+For a paid study, inspect the manifest with `plan` before running it.
+
+Each Jev request contains the participant's role, observation and objective in
+`state`. The question contains its instructions and the ordered choices. The
+adapter expands each finite action form separately. For C4, option names are
+the words themselves. For C2, each option describes a complete typed JSON
+command, including the explicit hold. A decision with an open-ended text
+field requires a different participant or an experiment-defined finite menu.
+
+The default policy uses Jev's reported highest-probability choice, including
+its tie decision. `--selection sample` instead draws locally in catalogue order
+using the reported weights. The baseline CLI's `--model-seed` and the study's
+assignment seeds control only that local draw. The adapter records the requested
+and returned model IDs and sends no temperature or seed to Jev. Prefer a versioned
+model ID for like-for-like comparisons.
+
+For inspection, `wire[].response` is the original service reply. The B attempt's
+`raw` contains the adapter's translated action text, or an empty string when
+the service returned an invalid choice. Each accepted wire receipt separately
+records the reported choice, locally selected option, confidence and full vector.
+
+An incomplete probability map, an out-of-range value, a total differing from
+one by more than 0.000001, or an inconsistent highest-probability choice makes
+the reply invalid. B then applies its one-retry rule. HTTP and connection
+failures are recorded as service failures. The four-arm sweep stops dispatching
+on authentication, permission or rate-limit errors and reports remaining
+assignments as missing. A valid choice still passes through B's own admission
+and experiment-specific legality check before it can affect the game.
+[TypeSafe Choice API](https://docs.typesafe.ai/primitives/choice)
