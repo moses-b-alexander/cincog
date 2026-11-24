@@ -250,7 +250,7 @@ def main():
                     policy = saved.get("prompt_policy", "off")
                     requested = POLICY_V1 if args.prompt_edits == "auto" else args.prompt_edits
                     if requested is not None and requested != policy:
-                        raise ValueError("select a new output directory to change an existing prompt policy")
+                        parser.error("select a new output directory to change an existing prompt policy")
                     options["prompt_edits"] = policy
                 with server(model, folder, weights, args.runner, args.runner_arg) as port:
                     run_cells(out, model, lambda seed: LlamaCppDecision(model, port=port, selection="sample",

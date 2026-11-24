@@ -1,7 +1,11 @@
 """Qualified model edits, their receipt provenance and legacy opt-out."""
 from copy import deepcopy
+from contextlib import redirect_stderr
 import hashlib
+from io import StringIO
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -22,6 +26,24 @@ def runtime(template, blob=None):
 
 
 class ModelEdits(unittest.TestCase):
+    def test_changing_a_failed_study_policy_preserves_its_evidence(self):
+        from studies import c4_durability as study
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            job = study.plan(out)[0]
+            folder = study.model_dir(out, MODEL)
+            folder.mkdir()
+            study.save(folder / (job["id"] + ".failure.json.gz"), {"binding": {"codebook": "ascii64"}})
+            failure = folder / "unavailable.json"
+            study.save(failure, {"reason": "original preflight failed"})
+            args = ["study", "llm", "--out", tmp, "--model", MODEL, "--weights", "local.gguf",
+                    "--prompt-edits", "auto"]
+            with patch("sys.argv", args), patch.object(study, "server") as server:
+                with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                    study.main()
+                server.assert_not_called()
+            self.assertEqual(study.load(failure)["reason"], "original preflight failed")
+
     def test_exact_model_template_and_terminal_cue(self):
         original = runtime(model_prompts.ERNIE_ORIGINAL_TEMPLATE)
         edited, audit = model_prompts.edit_rendered_prompt(MODEL, original, PROMPT)
