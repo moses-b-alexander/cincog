@@ -178,8 +178,6 @@ class LlamaCppDecision:
         if (not isinstance(prefix, list) or not prefix
                 or any(type(t) is not int or not 0 <= t < vocab for t in prefix)):
             raise ValueError("invalid prompt token IDs")
-        if len(prefix) + 1 > ctx:
-            raise UnsupportedTokenMenu("decision exceeds the model's slot context")
         # Always tokenize the original rendered prompt plus each printed code. If a
         # tokenizer joins the final space to its answer, score that entire piece.
         def bind_codes(base_ids):
@@ -195,6 +193,8 @@ class LlamaCppDecision:
 
         separator = ""
         try:
+            if len(prefix) + 1 > ctx:
+                raise UnsupportedTokenMenu("decision exceeds the model's slot context")
             code_ids = bind_codes(prefix)
         except UnsupportedTokenMenu:
             if not self.join_separator or not prompt.endswith(" "):

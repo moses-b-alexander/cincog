@@ -185,7 +185,9 @@ def run_cells(out, model, factory, binding=None):
                   "wire": participant.wire, **trace, "assignment": job, "elapsed_s": time.monotonic() - started}
         row = trace["decisions"][0]
         if row["status"] != "accepted":
-            save(folder / (job["id"] + ".failure.json.gz"), record)
+            previous = list(folder.glob(job["id"] + "*.failure.json.gz"))
+            suffix = f".{len(previous) + 1}" if previous else ""
+            save(folder / (job["id"] + suffix + ".failure.json.gz"), record)
             wire = participant.wire[-1] if participant.wire else {}
             raise RuntimeError(f"{row['status']}: {wire.get('invalid_response') or row.get('error') or str(wire.get('response',''))[:300]}")
         if row["attempts"][0]["request"]["schema"] != decision(job["clue"]).request()["schema"]:
@@ -232,9 +234,16 @@ def main():
                     subprocess.run(["ollama", "stop", runtime], capture_output=True, timeout=60)
             else:
                 weights = args.weights or model_file(model)
+                previous = next((p for p in sorted(folder.glob("r*.json.gz"))
+                                 if not p.name.endswith(".failure.json.gz")), None)
+                # Resume under the original readout convention, even if defaults evolved.
+                options = {}
+                if previous:
+                    saved = load(previous)["binding"]
+                    options = {key: saved.get(key, False) for key in ("canonical_echo", "join_separator")}
                 with server(model, folder, weights, args.runner, args.runner_arg) as port:
                     run_cells(out, model, lambda seed: LlamaCppDecision(model, port=port, selection="sample",
-                                                                         seed=seed, codebook="ascii64"))
+                                                                         seed=seed, codebook="ascii64", **options))
         except (RuntimeError, ValueError, OSError, TimeoutError) as exc:
             print(f"{model}: FAILED {exc}", flush=True)
             save(folder / "unavailable.json", {"reason": str(exc)})

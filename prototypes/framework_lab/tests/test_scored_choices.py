@@ -157,6 +157,11 @@ class NativeScoring(unittest.TestCase):
                     assert body["tokens"] == [0, 1]
                     return reply({"content": self.canonical})
                 result = super().__call__(path, body)
+                if path == "/props":
+                    data = json.loads(result["text"])
+                    # The original prefix fills the slot. The shared joined boundary has room.
+                    data["default_generation_settings"]["n_ctx"] = 3
+                    return reply(data)
                 if path == "/completion":
                     data = json.loads(result["text"])
                     data["prompt"] = "canonical"
