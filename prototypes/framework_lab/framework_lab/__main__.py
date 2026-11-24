@@ -1,66 +1,183 @@
-"""Small common comparison client. Import a candidate directly to author a new workflow."""
-
+"""Run baseline studies or one declared tool decision and inspect probability views offline."""
 from __future__ import annotations
 
 import argparse
 import importlib
 import json
+import math
 from pathlib import Path
+import sys
 
+from .choices import ChoiceView, choice_reports
+from .decision_spec import run_spec
 from .domain import settings
+from .llama_decision import LlamaCppDecision
 from .ollama_decision import OllamaDecision
 from .providers import LocalOllama, scripted
 
 CANDIDATES = ("scripted", "objects", "recipes")
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("candidate", choices=CANDIDATES)
-    parser.add_argument("case", choices=("C2", "C4"))
-    parser.add_argument("--config", type=Path, help="baseline settings as JSON")
-    providers = parser.add_mutually_exclusive_group()
-    providers.add_argument("--ollama", metavar="LOCAL_MODEL", help="use an already-installed local model")
-    providers.add_argument("--ollama-s1", metavar="MODEL", help="use a native local Ollama decision model")
-    parser.add_argument("--selection", choices=("argmax", "sample"), help="decision model action policy (default: argmax)")
-    parser.add_argument("--model-seed", type=int, default=61101)
-    parser.add_argument("--output", type=Path, help="write full trace to a new file")
+def _read_json(path):
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate JSON key")
+        return result
+
+    def invalid(value):
+        raise ValueError(f"invalid JSON number {value}")
+
+    def finite(value):
+        number = float(value)
+        return number if math.isfinite(number) else invalid(value)
+
+    with path.open(encoding="utf-8-sig") as stream:
+        result = json.load(stream, object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
+    if not isinstance(result, dict):
+        raise ValueError("expected a JSON object")
+    return result
+
+
+def _display_options(parser):
+    parser.add_argument("--top-k", type=int, help="show at most K offered choices in probability order")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--top-k-prob", type=float, help="maximum cumulative mass to show, 0 to 1")
+    group.add_argument("--cover-prob", type=float, help="show choices until this cumulative mass is reached")
+    parser.add_argument("--show", help="display phrase, e.g. 'show me the top 10 choices'")
+
+
+def _view(args, default):
+    values = {k: getattr(args, k) for k in ("top_k", "top_k_prob", "cover_prob") if getattr(args, k) is not None}
+    if args.show is not None:
+        if values:
+            raise ValueError("choose a display phrase or explicit display settings")
+        return ChoiceView.from_prompt(args.show)
+    cfg = values or default
+    if cfg is None:
+        return None
+    if not isinstance(cfg, dict) or set(cfg) - {"top_k", "top_k_prob", "cover_prob"}:
+        raise ValueError("unknown display settings")
+    return ChoiceView(**cfg)
+
+
+def replay_choice_record(record):
+    from .objects import run
+    from .llama_decision import replay as replay_llama
+    from .ollama_decision import replay as replay_native
+    methods = {"local_llama_next_token": replay_llama, "local_ollama_systemone": replay_native}
+    if record["candidate"] != "objects" or record["binding"]["provider"] not in methods:
+        raise ValueError("expected an object study with a finite-choice participant")
+    def play(provider):
+        if record["case"] == "spec":
+            return run_spec(record["spec"], provider)
+        return run(record["case"], provider, record["settings"])
+    trace = methods[record["binding"]["provider"]](record["binding"], record["wire"], play)
+    if any(json.dumps(value, sort_keys=True) != json.dumps(record[key], sort_keys=True) for key, value in trace.items()):
+        raise ValueError("replayed trace differs from the saved decisions or result")
+    return trace
+
+
+def _inspect(argv, replaying):
+    parser = argparse.ArgumentParser(prog="cincog-lab " + ("replay" if replaying else "show"))
+    parser.add_argument("record", type=Path)
+    if not replaying:
+        _display_options(parser)
     args = parser.parse_args(argv)
+    try:
+        record = _read_json(args.record)
+        trace = replay_choice_record(record)
+        if replaying:
+            print(json.dumps({"replayed": len(trace["decisions"]), "result": trace["result"]}))
+        else:
+            view = _view(args, record.get("choice_view") or {})
+            print(json.dumps(choice_reports({**record, **trace}, view), allow_nan=False))
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        parser.error(str(exc))
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] in (["show"], ["replay"]):
+        return _inspect(argv[1:], argv[0] == "replay")
+    one = argv[:1] == ["score"]
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Other commands: score SPEC, show RECORD, replay RECORD")
+    if one:
+        parser.prog = "cincog-lab score"
+        parser.add_argument("spec", type=Path, help="JSON decision spec with a finite function-tool list")
+    else:
+        parser.add_argument("candidate", choices=CANDIDATES)
+        parser.add_argument("case", choices=("C2", "C4"))
+        parser.add_argument("--config", type=Path, help="baseline settings as JSON")
+    providers = parser.add_mutually_exclusive_group(required=one)
+    if not one:
+        providers.add_argument("--ollama", metavar="LOCAL_MODEL", help="local chat action participant")
+    providers.add_argument("--ollama-s1", metavar="MODEL", help="local Ollama native decision model")
+    providers.add_argument("--llama-model", metavar="ALIAS", help="next-token scorer on a local llama.cpp server")
+    parser.add_argument("--llama-port", type=int, help="loopback llama.cpp port (default 8080)")
+    parser.add_argument("--selection", choices=("argmax", "sample"), help="action policy for scored participants")
+    parser.add_argument("--model-seed", type=int, default=61101)
+    parser.add_argument("--output", type=Path, help="write the full trace to a new file")
+    _display_options(parser)
+    args = parser.parse_args(argv[1:] if one else argv)
     if args.output and args.output.exists():
         parser.error("choose a new output file")
-    cfg = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
-    resolved = settings(args.case, cfg)
-    use_decision = args.ollama_s1 is not None
-    if args.selection and not use_decision:
-        parser.error("--selection requires --ollama-s1")
-    if use_decision and args.candidate != "objects":
-        parser.error("choice adapters support candidate B (objects)")
-    if use_decision:
-        try:
+    scored = args.ollama_s1 is not None or args.llama_model is not None
+    candidate = "objects" if one else args.candidate
+    case = "spec" if one else args.case
+    try:
+        spec = _read_json(args.spec) if one else None
+        cfg = {} if one or not args.config else _read_json(args.config)
+        default_view = spec.get("display", {}) if one else None
+        view = _view(args, default_view)
+        if (view or args.selection) and not scored:
+            raise ValueError("a choice display or selection policy requires a scored participant")
+        if args.llama_port is not None and args.llama_model is None:
+            raise ValueError("--llama-port requires --llama-model")
+        if scored and candidate != "objects":
+            raise ValueError("choice adapters support candidate B (objects)")
+        if args.llama_model is not None:
+            provider = LlamaCppDecision(args.llama_model, port=8080 if args.llama_port is None else args.llama_port,
+                                        selection=args.selection or "argmax", seed=args.model_seed)
+        elif args.ollama_s1 is not None:
             provider = OllamaDecision(args.ollama_s1, selection=args.selection or "argmax", seed=args.model_seed)
-        except ValueError as exc:
-            parser.error(str(exc))
-    elif args.ollama:
-        provider = LocalOllama(args.ollama, args.model_seed)
-    else:
-        provider = scripted
-    binding = provider.identity() if args.ollama or use_decision else {"provider": "scripted"}
-    package = importlib.import_module(f"framework_lab.{args.candidate}")
-    trace = package.run(args.case, provider, cfg)
-    record = {"version": 1, "candidate": args.candidate, "case": args.case,
-              "settings": resolved, "binding": binding, **trace}
-    if args.ollama or use_decision:
-        record["wire"] = provider.wire
-    if args.output:
-        with args.output.open("x", encoding="utf-8") as stream:
-            json.dump(record, stream, indent=2, allow_nan=False)
-            stream.write("\n")
-    rows = record["decisions"]
-    print(json.dumps({"candidate": args.candidate, "case": args.case, "decisions": len(rows),
-                      "attempts": sum(len(r["attempts"]) for r in rows),
-                      "statuses": [r["status"] for r in rows],
-                      "result": record["result"]}, allow_nan=False))
-    return 0 if all(r["status"] == "accepted" for r in rows) else 2
+        elif args.ollama:
+            provider = LocalOllama(args.ollama, args.model_seed)
+        else:
+            provider = scripted
+        binding = provider.identity() if provider is not scripted else {"provider": "scripted"}
+        record = {"version": 1, "candidate": candidate, "case": case, "binding": binding}
+        if one:
+            record.update(spec=spec, **run_spec(spec, provider))
+        else:
+            record["settings"] = settings(case, cfg)
+            package = importlib.import_module(f"framework_lab.{candidate}")
+            record.update(package.run(case, provider, cfg))
+        if provider is not scripted:
+            record["wire"] = provider.wire
+        if view is not None:
+            record["choice_view"] = view.config()
+        if args.output:
+            payload = json.dumps(record, indent=2, allow_nan=False) + "\n"
+            with args.output.open("x", encoding="utf8") as stream:
+                try:
+                    stream.write(payload)
+                    stream.flush()
+                except OSError:
+                    stream.close()
+                    args.output.unlink(missing_ok=True)
+                    raise
+        rows = record["decisions"]
+        summary = {"candidate": candidate, "case": case, "decisions": len(rows),
+                   "attempts": sum(len(r["attempts"]) for r in rows),
+                   "statuses": [r["status"] for r in rows], "result": record["result"]}
+        if view is not None:
+            summary["choice_reports"] = choice_reports(record, view)
+        print(json.dumps(summary, allow_nan=False))
+        return 0 if all(r["status"] == "accepted" for r in rows) else 2
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

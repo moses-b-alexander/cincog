@@ -5,7 +5,7 @@ from importlib import import_module
 import json
 from pathlib import Path
 from zipfile import ZipFile
-from framework_lab.ollama_decision import replay as replay_decision
+from framework_lab.__main__ import replay_choice_record
 
 
 def require(condition, description):
@@ -14,13 +14,8 @@ def require(condition, description):
 
 
 def verify(record):
-    if record["binding"]["provider"] == "local_ollama_systemone":
-        from framework_lab.objects import run
-        require(record["candidate"] == "objects", "native decision candidate")
-        trace = replay_decision(record["binding"], record["wire"],
-                           lambda provider: run(record["case"], provider, record["settings"]))
-        for key, value in trace.items():
-            require(json.dumps(value) == json.dumps(record[key]), key)
+    if record["binding"]["provider"] in ("local_ollama_systemone", "local_llama_next_token"):
+        trace = replay_choice_record(record)
         return Counter(row["status"] for row in trace["decisions"])
     require(record["binding"]["provider"] == "local_ollama", "unsupported provider binding")
     # LocalOllama sends this exact schema in both Ollama format and the system message.

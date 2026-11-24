@@ -113,3 +113,60 @@ Interpret mean probabilities alongside the counts of planned assignments and
 accepted vectors. Individual responses distinguish repeated uncertainty from
 variation across decisive answers. A private host veto can leave valid native
 vectors in the trace of a decision that produced no admitted action.
+
+## Score a tool list
+
+Save the role's public information and legal tools in a JSON file. Both scored participants accept this format. The following decision works as a complete spec.
+
+```json
+{
+  "role": "keeper",
+  "observation": {"lamp": "off"},
+  "objective": {"metric": "light"},
+  "instruction": "Choose whether to turn the lamp on.",
+  "tools": [
+    {"type": "function", "function": {"name": "switch", "parameters": {
+      "type": "object", "properties": {"on": {"type": "boolean", "enum": [true, false]}},
+      "required": ["on"], "additionalProperties": false
+    }}}
+  ],
+  "display": {"top_k": 2}
+}
+```
+
+Each function declares a closed object of required finite string, integer or boolean arguments. A tool may take no arguments. Use distinct forms of the same tool for correlated choices. Function and argument descriptions are optional and reach the participant. The author supplies only the role-visible observation, objective and instruction. In Python the same adapters accept any supported `Decision` through `Session.ask`, including decisions constructed during play.
+
+Save the [three-strategy B example](../../examples/elision-choice.json) as `elision-choice.json`, or supply your own spec. The example asks B for one elision choice. To measure its consequences, a study must apply the strategy to the word, deliver the resulting clue and obtain C's response.
+
+```console
+cincog-lab score elision-choice.json --ollama-s1 kev:0.8b-q8_0 --show "show me the top 10 choices" --output kev.json
+cincog-lab score elision-choice.json --llama-model phi4-mini:3.8b --llama-port 8080 --show "show me choices with cumulative up to 60%" --output phi.json
+cincog-lab show phi.json --show "cover 60%"
+cincog-lab replay phi.json
+```
+
+Kev requires a local Ollama service with its native System One endpoint and the named model installed. Phi requires a local llama.cpp server with the matching model alias, chat-template, tokenize and full pre-sampling probability endpoints. With the Ollama-distributed Windows build and installed Phi weights, start it in a separate PowerShell window. Set the port to an available loopback port and use the same port with `score`.
+
+```powershell
+$runner = Join-Path (Split-Path (Get-Command ollama).Source) 'lib\ollama\llama-server.exe'
+$weights = ((ollama show phi4-mini:3.8b --modelfile | Select-String '^FROM ' | Select-Object -First 1).Line -replace '^FROM\s+', '').Trim('"')
+& $runner -m $weights --alias phi4-mini:3.8b --host 127.0.0.1 --port 8080 -c 2048 -np 1
+```
+
+### Read the probabilities
+
+Kev returns native weights over its offered menu. Phi receives a list of decimal codes paired with legal typed commands. The adapter applies the loaded model's chat template and verifies that every code adds one distinct token to the exact answer prefix. It takes one next-token readout across the vocabulary and calculates `P(code) / sum(P(offered codes))`. Phi supplies no written confidence, explanation or probability. The response includes the raw vocabulary mass of the offered codes as `menu_mass`. A high conditional score can accompany a small raw menu mass. Code assignments and ordering are part of the experimental stimulus. Preserve them for matched comparisons.
+
+The adapters return the same ranked row format with an option, its typed command and its probability. Each attempt records the source of the scores, the selection played, whether it was admitted, and the shown and omitted mass. A private veto can reject a scored attempt. Failed calls carry a status and no probabilities. An open field, insufficient slot context or a code that splits across tokens can make a readout unsupported. Tokenizer preflight retains its local service receipts and requires zero completions. The Phi record includes the template fingerprint, server build, model alias and metadata. If the weight filename is an Ollama content digest, that name is recorded. For a plain GGUF path, authors should record the weight checksum alongside their study.
+
+### Choose how much to show
+
+| Researcher request | CLI option | Result |
+|---|---|---|
+| “show me the top 10 choices” | `--top-k 10` | At most ten rows, sorted by probability. |
+| “show me choices with cumulative up to 60%” | `--top-k-prob .60` | The longest ranked prefix whose total stays at or below .60. It can be empty. |
+| “cover 60%” | `--cover-prob .60` | The shortest ranked prefix reaching .60, including the crossing choice. |
+
+Use a supported phrase with `--show`, explicit flags, or an optional spec `display` object with `top_k`, `top_k_prob` or `cover_prob`. Explicit flags replace the spec or saved display settings. A count may cap either cumulative view. When the count prevents coverage, `coverage_met` is false. Ties display in menu order. A study may separately choose `--selection sample --model-seed 19` for a seeded draw from the complete vector, or use the default argmax.
+
+The display preserves each original probability and the complete evidence. Change it after a run with `show`, which verifies the raw receipts offline before ranking. A lower display threshold saves reading time. Phi still scores the entire menu and obtains the same vocabulary readout. Measure latency separately if speed is part of the hypothesis.

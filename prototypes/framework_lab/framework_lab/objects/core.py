@@ -157,7 +157,9 @@ class Decision:
 
 
 class UnsupportedDecision(ValueError):
-    """A provider cannot represent this decision and has issued no request for it."""
+    """A provider cannot score this form. No action was requested."""
+
+    has_preflight_receipt = False
 
 
 class Session:
@@ -188,6 +190,8 @@ class Session:
                 raw = self._provider(sent)
             except UnsupportedDecision as exc:
                 entry.update(status="unsupported_form", request=request, error=str(exc))
+                if exc.has_preflight_receipt:
+                    entry["provider_preflight"] = True
                 return None
             except Exception as exc:
                 record["error"] = type(exc).__name__

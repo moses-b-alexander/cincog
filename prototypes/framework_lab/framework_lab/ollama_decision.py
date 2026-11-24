@@ -1,12 +1,11 @@
 """Offer finite action forms to a local Ollama System One participant and replay its native responses."""
 import base64
 from http.client import HTTPConnection, HTTPException
-from itertools import product
 import json
 import math
 import random
 
-from .objects import UnsupportedDecision
+from .choices import UnsupportedChoiceForm, action_catalog, select_option
 
 
 def local_request(path, body=None, timeout=180):
@@ -35,37 +34,6 @@ def native_choice(body):
         return local_request("/v1/systemone", body)
     except (OSError, HTTPException) as exc:
         return {"transport_error": type(exc).__name__}
-
-
-class UnsupportedChoiceForm(UnsupportedDecision):
-    """The workflow offered an open-ended field to a finite-choice participant."""
-
-
-def _catalog(schema):
-    """Expand each form separately so correlated arguments stay together."""
-    commands = {}
-    for form in schema["anyOf"]:
-        properties = form["properties"]
-        name = properties["action"]["const"]
-        fields = properties["args"]["properties"]
-        if any("enum" not in field for field in fields.values()):
-            raise UnsupportedChoiceForm("A finite-choice participant requires a finite enumeration for every argument")
-        for values in product(*(field["enum"] for field in fields.values())):
-            command = {"action": name, "args": dict(zip(fields, values))}
-            commands.setdefault(json.dumps(command, sort_keys=True), command)
-    actions = list(commands.values())
-    if not actions:
-        raise ValueError("A finite-choice participant requires a nonempty catalog")
-    if all(not cmd["args"] for cmd in actions):
-        labels = [cmd["action"] for cmd in actions]
-    elif len(schema["anyOf"]) == 1 and all(len(cmd["args"]) == 1 for cmd in actions):
-        values = [next(iter(cmd["args"].values())) for cmd in actions]
-        labels = values if all(type(v) is str and v for v in values) else None
-    else:
-        labels = None
-    if labels is None:
-        labels = [f"option_{i}" for i in range(1, len(actions) + 1)]
-    return dict(zip(labels, actions))
 
 
 def _unique(pairs):
@@ -129,7 +97,7 @@ class OllamaDecision:
         return {k: json.dumps(cmd, separators=(",", ":")) for k, cmd in catalog.items()}
 
     def __call__(self, request):
-        catalog = _catalog(request["schema"])
+        catalog = action_catalog(request["schema"])
         body = {"model": self.model,
                 "state": {k: request[k] for k in ("role", "observation", "objective")},
                 "questions": {"decision": {"type": "choice", "instructions": request["instruction"],
@@ -147,10 +115,7 @@ class OllamaDecision:
         except (ValueError, TypeError, KeyError, RecursionError) as exc:
             wire["invalid_response"] = str(exc)
             return ""  # Session records an invalid attempt and applies its normal retry policy.
-        selected = answer["choice"]
-        if self.selection == "sample":
-            weights = [answer["probabilities"][label] for label in catalog]
-            selected = self.rng.choices(list(catalog), weights=weights, k=1)[0]
+        selected = select_option(catalog, answer["probabilities"], answer["choice"], self.selection, self.rng)
         wire.update(resolved_model=model, reported_choice=answer["choice"], selected_option=selected,
                     probabilities=answer["probabilities"], confidence=answer["confidence"])
         return json.dumps(catalog[selected], separators=(",", ":"))
