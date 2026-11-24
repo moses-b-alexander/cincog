@@ -17,6 +17,7 @@ from framework_lab.__main__ import replay_choice_record
 from framework_lab.decision_spec import run_spec
 from framework_lab.domain import WORDS
 from framework_lab.llama_decision import LlamaCppDecision
+from framework_lab.model_prompts import POLICY_V1
 from framework_lab.ollama_decision import OllamaDecision
 from studies.distribution import decision, deliveries
 from studies.native_s1_sweep import ARMS, SEED, alias_binding, check_runtime_usage
@@ -214,10 +215,13 @@ def main():
     parser.add_argument("--weights", type=Path, help="explicit GGUF for one model")
     parser.add_argument("--runner", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/lib/ollama/llama-server.exe")
     parser.add_argument("--runner-arg", action="append", default=[])
+    parser.add_argument("--prompt-edits", choices=("auto", "off"), help="model prompt policy (default for this replication: off)")
     args = parser.parse_args()
     models = args.model or (list(NATIVE) if args.route == "native" else LLMS)
     if args.weights and len(models) != 1:
         parser.error("--weights requires exactly one --model")
+    if args.prompt_edits and args.route != "llm":
+        parser.error("--prompt-edits requires the llm route")
     out = args.out.resolve()
     plan(out)
     failures = []
@@ -237,10 +241,17 @@ def main():
                 previous = next((p for p in sorted(folder.glob("r*.json.gz"))
                                  if not p.name.endswith(".failure.json.gz")), None)
                 # Resume under the original readout convention, even if defaults evolved.
-                options = {}
-                if previous:
-                    saved = load(previous)["binding"]
-                    options = {key: saved.get(key, False) for key in ("canonical_echo", "join_separator")}
+                options = {"prompt_edits": args.prompt_edits or "off"}
+                prior_receipt = previous or next(folder.glob("*.failure.json.gz"), None)
+                if prior_receipt:
+                    saved = load(prior_receipt)["binding"]
+                    if previous:
+                        options.update({key: saved.get(key, False) for key in ("canonical_echo", "join_separator")})
+                    policy = saved.get("prompt_policy", "off")
+                    requested = POLICY_V1 if args.prompt_edits == "auto" else args.prompt_edits
+                    if requested is not None and requested != policy:
+                        raise ValueError("select a new output directory to change an existing prompt policy")
+                    options["prompt_edits"] = policy
                 with server(model, folder, weights, args.runner, args.runner_arg) as port:
                     run_cells(out, model, lambda seed: LlamaCppDecision(model, port=port, selection="sample",
                                                                          seed=seed, codebook="ascii64", **options))

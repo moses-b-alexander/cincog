@@ -119,6 +119,7 @@ def main(argv=None):
     providers.add_argument("--llama-model", metavar="ALIAS", help="next-token scorer on a local llama.cpp server")
     parser.add_argument("--llama-port", type=int, help="loopback llama.cpp port (default 8080)")
     parser.add_argument("--codebook", choices=("decimal", "ascii64"), help="LLM answer labels (default: decimal)")
+    parser.add_argument("--prompt-edits", choices=("auto", "off"), help="apply verified ASCII64 model prompt edits (default: auto)")
     parser.add_argument("--selection", choices=("argmax", "sample"), help="action policy for scored participants")
     parser.add_argument("--model-seed", type=int, default=61101)
     parser.add_argument("--output", type=Path, help="write the full trace to a new file")
@@ -140,12 +141,14 @@ def main(argv=None):
             raise ValueError("--llama-port requires --llama-model")
         if args.codebook is not None and args.llama_model is None:
             raise ValueError("--codebook requires --llama-model")
+        if args.prompt_edits is not None and args.llama_model is None:
+            raise ValueError("--prompt-edits requires --llama-model")
         if scored and candidate != "objects":
             raise ValueError("choice adapters support candidate B (objects)")
         if args.llama_model is not None:
             provider = LlamaCppDecision(args.llama_model, port=8080 if args.llama_port is None else args.llama_port,
                                         selection=args.selection or "argmax", seed=args.model_seed,
-                                        codebook=args.codebook or "decimal")
+                                        codebook=args.codebook or "decimal", prompt_edits=args.prompt_edits or "auto")
         elif args.ollama_s1 is not None:
             provider = OllamaDecision(args.ollama_s1, selection=args.selection or "argmax", seed=args.model_seed)
         elif args.ollama:

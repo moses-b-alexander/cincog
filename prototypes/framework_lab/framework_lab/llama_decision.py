@@ -9,6 +9,7 @@ import random
 import re
 
 from .choices import UnsupportedChoiceForm, action_catalog, select_option
+from . import model_prompts
 
 
 class UnsupportedTokenMenu(UnsupportedChoiceForm):
@@ -85,7 +86,7 @@ class LlamaCppDecision:
     """Use one coded, finite readout for any public Decision's role, spec and tool forms."""
 
     def __init__(self, model, *, port=8080, selection="argmax", seed=61101, codebook="decimal",
-                 canonical_echo=True, join_separator=True, transport=None):
+                 canonical_echo=True, join_separator=True, prompt_edits="auto", transport=None):
         if not isinstance(model, str) or not model.strip() or type(port) is not int or not 1 <= port <= 65535:
             raise ValueError("supply a model alias and a loopback server port")
         if selection not in ("argmax", "sample") or type(seed) is not int:
@@ -94,6 +95,9 @@ class LlamaCppDecision:
         if codebook not in ("decimal", "ascii64"):
             raise ValueError("unknown next-token codebook")
         self.codebook = codebook
+        if prompt_edits not in ("auto", "off", model_prompts.POLICY_V1):
+            raise ValueError("unknown model prompt edit policy")
+        self.prompt_policy = model_prompts.POLICY_V1 if codebook == "ascii64" and prompt_edits != "off" else None
         self.canonical_echo = codebook == "ascii64" and canonical_echo
         self.join_separator = codebook == "ascii64" and join_separator
         self.port = port
@@ -109,6 +113,7 @@ class LlamaCppDecision:
                 **({"codebook": self.codebook} if self.codebook != "decimal" else {}),
                 **({"canonical_echo": True} if self.canonical_echo else {}),
                 **({"join_separator": True} if self.join_separator else {}),
+                **({"prompt_policy": self.prompt_policy} if self.prompt_policy else {}),
                 "selection": self.selection, "selection_seed": self.seed if self.selection == "sample" else None}
 
     def __call__(self, request):
@@ -165,6 +170,10 @@ class LlamaCppDecision:
         prompt = query("/apply-template", {"messages": _messages(request, catalog, codes, self.codebook)})["prompt"]
         if not isinstance(prompt, str) or not prompt:
             raise ValueError("server returned no rendered prompt")
+        if self.prompt_policy:
+            prompt, edit = model_prompts.edit_rendered_prompt(self.model, runtime, prompt)
+            if edit is not None:
+                wire["prompt_edit"] = edit
 
         bos = props.get("bos_token")
         add_special = not (self.codebook == "ascii64" and bos and prompt.startswith(bos))
@@ -251,7 +260,8 @@ def replay(binding, wires, run):
                                    seed=binding["selection_seed"] if binding["selection"] == "sample" else 0,
                                    codebook=binding.get("codebook", "decimal"),
                                    canonical_echo=binding.get("canonical_echo", False),
-                                   join_separator=binding.get("join_separator", False), transport=transport)
+                                   join_separator=binding.get("join_separator", False),
+                                   prompt_edits=binding.get("prompt_policy", "off"), transport=transport)
     if participant.identity() != binding:
         raise ValueError("invalid next-token binding")
     trace = run(participant)
