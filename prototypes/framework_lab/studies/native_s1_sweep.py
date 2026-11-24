@@ -3,8 +3,10 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
+import re
 import sqlite3
 import time
 
@@ -17,6 +19,8 @@ from framework_lab.objects import Session
 MODELS = ["kev:0.8b-q8_0", "d3:2b", "d3:4b-q8_0", "kev:4b-q8_0", "kev:9b-q4_K_M"]
 ARMS = ["prefix", "suffix", "alternating"]
 SEED = 20261123
+PARAMS = "application/vnd.ollama.image.params"
+WEIGHT_TYPES = {"application/vnd.ollama.image." + kind for kind in ("model", "projector", "adapter")}
 
 
 def load_api(path, body=None):
@@ -61,6 +65,66 @@ def identity(model):
             "ollama_version": load_api("/api/version")["version"]}
 
 
+def installed_manifest(tag, digest, store):
+    """Collect the exact named manifest and the parameter blob it authenticates."""
+    if not re.fullmatch(r"[\w.-]+:[\w.-]+", tag) or ".." in tag:
+        raise ValueError("a runtime alias requires a local library model:tag")
+    name, version = tag.split(":")
+    raw = (store / "manifests-v2" / "ollama.com" / "library" / name / version).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"{tag}: named manifest SHA-256 differs from Ollama's reported digest")
+    manifest = json.loads(raw)
+    params = [layer for layer in manifest["layers"] if layer["mediaType"] == PARAMS]
+    if len(params) != 1 or not re.fullmatch(r"sha256:[0-9a-f]{64}", params[0]["digest"]):
+        raise ValueError(f"{tag}: expected one content-addressed parameter layer")
+    layer = params[0]
+    data = (store / "blobs" / layer["digest"].replace(":", "-")).read_bytes()
+    if len(data) != layer["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != layer["digest"]:
+        raise ValueError(f"{tag}: parameter bytes disagree with their layer digest or size")
+    return {"tag": tag, "digest": digest, "manifest": raw.decode(), "parameter_blob": data.decode(),
+            "parameters": json.loads(data)}
+
+
+def alias_binding(canonical, runtime, *, store=None):
+    bound = identity(runtime)
+    if runtime == canonical:
+        return bound
+    source = identity(canonical)
+    store = store or Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama" / "models")
+    snapshots = [installed_manifest(info["tag"], info["digest"], store) for info in (source, bound)]
+    manifests = [json.loads(snapshot["manifest"]) for snapshot in snapshots]
+    def model_parts(manifest):
+        # Ollama create rewrites layer origin labels. Contents, ordering and config must match.
+        return {**manifest, "layers": [
+            ({k: v for k, v in layer.items() if k not in ("digest", "size", "from")}
+             if layer["mediaType"] == PARAMS else {k: v for k, v in layer.items() if k != "from"})
+            for layer in manifest["layers"]]}
+    if model_parts(manifests[0]) != model_parts(manifests[1]):
+        raise ValueError("alias changed model config or a non-parameter layer")
+    old, new = [s["parameters"] for s in snapshots]
+    allowable = {"num_ctx", "num_batch"}
+    unrelated = [{k: v for k, v in p.items() if k not in allowable} for p in (old, new)]
+    if (json.dumps(unrelated[0], sort_keys=True) != json.dumps(unrelated[1], sort_keys=True)
+            or type(new.get("num_ctx")) is not int or new["num_ctx"] < 1
+            or any(type(new[k]) is not int or new[k] < 1 for k in allowable & new.keys())):
+        raise ValueError("runtime alias may override only positive num_ctx and num_batch")
+    weights = [{k: layer[k] for k in ("mediaType", "digest", "size")}
+               for layer in manifests[0]["layers"] if layer["mediaType"] in WEIGHT_TYPES]
+    if not any(layer["mediaType"].endswith(".model") for layer in weights):
+        raise ValueError("missing model weight layer")
+    return {**bound, "runtime_provenance": {"source": snapshots[0], "runtime": snapshots[1],
+                                            "weight_layers": weights}}
+
+
+def check_runtime_usage(wire, binding):
+    if provenance := binding.get("runtime_provenance"):
+        usage = json.loads(wire["response"]).get("usage", {})
+        limit = provenance["runtime"]["parameters"]["num_ctx"]
+        tokens = usage.get("input_tokens")
+        if type(tokens) is not int or not 0 < tokens < limit or usage.get("output_tokens") != 0:
+            raise ValueError(f"native decision does not show an input within the {limit}-token window")
+
+
 def gpu_residency(model):
     row = next((r for r in load_api("/api/ps")["models"] if r["name"] == model or r["model"] == model), None)
     if row is None or not row["size"] or row["size_vram"] < 0.99 * row["size"]:
@@ -86,10 +150,15 @@ def trial_schedule(draws):
     return jobs
 
 
-def run(out, index):
+def run(out, index, runtime_tag=None):
     plan = initialize(out)
     model = plan["models"][index]
-    binding = identity(model)
+    runtime = runtime_tag or model
+    binding = alias_binding(model, runtime)
+    if runtime != model:
+        probe = json.loads((out / f"probe-{index}.json").read_bytes())
+        if probe["binding"] != binding or probe["gpu"]["digest"] != binding["digest"]:
+            raise RuntimeError("alias requires a matching pre-run probe")
     db = sqlite3.connect(out / f"receipts-{index}.sqlite")
     db.execute("create table if not exists trials (trial integer, arm text, row text, wire text, primary key(trial,arm))")
     db.execute("create table if not exists settings (binding text)")
@@ -108,11 +177,14 @@ def run(out, index):
             continue
         clue = deliveries(target)[arm]
         seed = SEED + index * 10000 + trial * 3 + ARMS.index(arm)
-        word, wires = issue(model, clue, seed, f"{index}/{trial}/{arm}")
+        word, wires = issue(runtime, clue, seed, f"{index}/{trial}/{arm}")
+        check_runtime_usage(wires[-1], binding)
         if resident is None or counts % 100 == 0 or counts + 1 == len(plan["draws"]) * len(ARMS):
-            resident = gpu_residency(model)
+            resident = gpu_residency(runtime)
             if resident["digest"] != binding["digest"]:
                 raise RuntimeError("loaded model digest mismatch")
+            if runtime != model and resident["context_length"] != binding["runtime_provenance"]["runtime"]["parameters"]["num_ctx"]:
+                raise RuntimeError("loaded alias context differs from its declared parameter")
         w = wires[-1]
         row = {"trial": trial, "arm": arm, "target": target, "clue": clue, "selected": word,
                "selection_seed": seed, "reported_choice": w["reported_choice"], "confidence": w["confidence"],
@@ -141,20 +213,31 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=["plan", "probe", "run"])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--index", type=int, choices=range(len(MODELS)), default=0)
+    parser.add_argument("--runtime-tag", help="use a local parameter-only alias for this model")
     args = parser.parse_args()
+    if args.runtime_tag is not None and (args.mode == "plan" or not args.runtime_tag.strip()):
+        parser.error("--runtime-tag requires a nonempty tag in probe or run mode")
     manifest = initialize(args.output)
     if args.mode == "plan":
         print(json.dumps({"models": MODELS, "target_counts": Counter(manifest["draws"]),
                           "manifest_sha256": hashlib.sha256((args.output/"manifest.json").read_bytes()).hexdigest()}))
     elif args.mode == "probe":
         model = MODELS[args.index]
-        binding = identity(model)
+        runtime = args.runtime_tag or model
+        binding = alias_binding(model, runtime)
+        probe_path = args.output / f"probe-{args.index}.json"
+        if probe_path.exists() and json.loads(probe_path.read_bytes())["binding"] != binding:
+            raise RuntimeError("existing probe has a different model binding")
         t = time.monotonic()
-        word, wires = issue(model, "fire", SEED, "probe")
+        word, wires = issue(runtime, "fire", SEED, "probe")
         elapsed = time.monotonic() - t
-        gpu = gpu_residency(model)
-        write(args.output / f"probe-{args.index}.json", {"binding": binding, "gpu": gpu, "wire": wires,
+        check_runtime_usage(wires[-1], binding)
+        gpu = gpu_residency(runtime)
+        if gpu["digest"] != binding["digest"] or (runtime != model and
+                gpu["context_length"] != binding["runtime_provenance"]["runtime"]["parameters"]["num_ctx"]):
+            raise RuntimeError("loaded probe model does not match its binding")
+        write(probe_path, {"binding": binding, "gpu": gpu, "wire": wires,
                                                          "selected": word, "elapsed": elapsed})
         print(model, word, len(wires[-1]["probabilities"]), gpu, elapsed)
     else:
-        run(args.output, args.index)
+        run(args.output, args.index, args.runtime_tag)

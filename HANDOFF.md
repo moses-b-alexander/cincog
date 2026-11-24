@@ -1,6 +1,6 @@
 # Current handoff
 
-For the 0.1 staging branch, use the [research and release handoff](docs/future.md). B and the Jev adapter are staged together. The [small-committee report](docs/tasks/034-s1-staging.md) records the model-boundary checks and their implications for research.
+For the 0.1 review, use the [research and release handoff](docs/future.md). The current participant scope is B with Ollama's native finite-choice probability adapter. The [earlier committee report](docs/tasks/034-s1-staging.md) records the original model-boundary review.
 
 This branch contains the JSON-only Python, Nagini and LangGraph prototype for C4 and fixed-personnel C2. The [current example](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
 

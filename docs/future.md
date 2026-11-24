@@ -1,8 +1,8 @@
 # Cincog research and release handoff
 
-## What is on staging
+## Participant scope for 0.1
 
-The 0.1 candidate is B's Python object API, the C2 and C4 workflows, and the Jev System One choice adapter. A Jev participant fits the same finite decision as an Ollama participant. Its trace also records a probability for every offered choice and how the played action was selected. Hosted Jev qualification remains open. The current S1 evidence comes from documented examples and offline fixtures. [Adapter qualification](tasks/033-s1-choice-adapter.md) · [Author guide](../prototypes/framework_lab/framework_lab/objects/AUTHOR.md#use-a-jev-system-one-participant)
+The 0.1 candidate is B's Python object API with the C2 and C4 workflows. For finite-choice probability experiments, the researcher's November 23 decision is to keep the local Ollama `/v1/systemone` adapter. It records the probability for every option, the provider's reported choice, and the action the study selected. Use the native implementation from `codex/c4-ollama-s1-sweep` for the release review. The earlier hosted prototype and its dated review are historical. [Native participant guide](../prototypes/framework_lab/framework_lab/objects/AUTHOR.md#use-a-native-ollama-decision-participant) · [Local C4 study](research/c4-native-choice.md)
 
 ## What a researcher should be able to do in 0.1
 
