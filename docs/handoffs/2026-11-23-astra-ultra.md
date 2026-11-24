@@ -18,7 +18,7 @@ Candidate B's object API supports C2, C4, ordinary local chat participants and t
 
 Acceptance should be demonstrated outside the source checkout with a freshly installed wheel. Run both study entry points, preview the resolved control and alternate configuration, persist it with the results, register a third researcher-owned study through the public interface, and reconstruct a displayed number from raw records offline. Record the exact revision, commands and results. The scheduled review includes fresh research-user and engineering perspectives, mixed small committees and retests of material findings.
 
-The existing one-time release job runs **Tuesday, November 24, 2026 at noon America/New_York** on the original work chat. Its instructions now name native Ollama and the current docs. It owns the implementation, final verification and already-requested private-repository release unless the researcher changes ownership. If release work is chosen first in the new chat, coordinate the handoff of any implementation before a second writer starts. Check whether a release already exists before publishing one.
+The one-time release job runs **Tuesday, November 24, 2026 at 11:59 PM America/New_York** on the original work chat. It owns the implementation, final verification and requested private-repository release. The design chat delivered the finite-choice scorer and ranked displays to local staging at `5b518f2`. Read `docs/tasks/035-finite-choice-scoring.md` on that branch for the tested commands and interpretation of the Phi and Kev probabilities. Coordinate overlapping changes with the release owner and check whether a release already exists before publishing one.
 
 ## Research artifact visibility and local state
 
