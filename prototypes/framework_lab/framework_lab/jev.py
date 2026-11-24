@@ -125,13 +125,15 @@ class JevChoice:
         return {"provider": "typesafe_choice", "model": self.model, "selection": self.selection,
                 "selection_seed": self.seed if self.selection == "sample" else None}
 
+    def criteria(self, catalog):
+        return {k: json.dumps(cmd, separators=(",", ":")) for k, cmd in catalog.items()}
+
     def __call__(self, request):
         catalog = _catalog(request["schema"])
         body = {"model": self.model,
                 "state": {k: request[k] for k in ("role", "observation", "objective")},
                 "questions": {"decision": {"type": "choice", "instructions": request["instruction"],
-                                          "criteria": {k: json.dumps(cmd, separators=(",", ":"))
-                                                       for k, cmd in catalog.items()}}}}
+                                          "criteria": self.criteria(catalog)}}}
         receipt = self.transport(body)
         wire = {"body": body, **receipt}
         self.wire.append(wire)
@@ -177,7 +179,11 @@ def replay(binding, wires, run):
             return {"status": row["status"], "response": raw}
         return {"status": row["status"], "response": row["response"]}
 
-    provider = JevChoice(binding["model"], selection=binding["selection"],
+    adapter = JevChoice
+    if binding["provider"] == "local_ollama_systemone":
+        from .ollama_decision import OllamaDecision
+        adapter = OllamaDecision
+    provider = adapter(binding["model"], selection=binding["selection"],
                          seed=binding["selection_seed"] if binding["selection"] == "sample" else 0,
                          transport=transport)
     if binding != provider.identity():

@@ -14,7 +14,7 @@ def require(condition, description):
 
 
 def verify(record):
-    if record["binding"]["provider"] == "typesafe_choice":
+    if record["binding"]["provider"] in ("typesafe_choice", "local_ollama_systemone"):
         from framework_lab.objects import run
         require(record["candidate"] == "objects", "Jev candidate")
         trace = replay_jev(record["binding"], record["wire"],
