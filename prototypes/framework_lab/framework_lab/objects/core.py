@@ -156,6 +156,10 @@ class Decision:
         return command if self.legal(command) else None
 
 
+class UnsupportedDecision(ValueError):
+    """A provider cannot represent this decision and has issued no request for it."""
+
+
 class Session:
     """Owns transport and evidence only. The caller owns time and world state."""
 
@@ -180,13 +184,17 @@ class Session:
             sent = deepcopy(request)
             sent["attempt"] = attempt
             record = {"request": deepcopy(sent), "raw": None}
-            entry["attempts"].append(record)
             try:
                 raw = self._provider(sent)
+            except UnsupportedDecision as exc:
+                entry.update(status="unsupported_form", request=request, error=str(exc))
+                return None
             except Exception as exc:
                 record["error"] = type(exc).__name__
+                entry["attempts"].append(record)
                 entry["status"] = "service_failure"
                 return None
+            entry["attempts"].append(record)
             if type(raw) is str:
                 record["raw"] = raw
             else:

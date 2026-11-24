@@ -1,6 +1,7 @@
 """TypeSafe Jev Choice provider for the finite action forms of candidate B."""
 from __future__ import annotations
 
+import base64
 from http.client import HTTPSConnection, HTTPException
 from itertools import product
 import json
@@ -8,8 +9,10 @@ import math
 import os
 import random
 
+from .objects import UnsupportedDecision
 
-class UnsupportedChoiceForm(ValueError):
+
+class UnsupportedChoiceForm(UnsupportedDecision):
     """The workflow offered an open-ended field to a finite-choice participant."""
 
 
@@ -77,13 +80,22 @@ def _choice(raw, catalog, model):
 def _http_transport(key):
     def post(body):
         connection = HTTPSConnection("api.typesafe.ai", timeout=90)
+        status = None
         try:
             connection.request("POST", "/v1/systemone", json.dumps(body).encode("utf-8"),
                                {"Authorization": "Bearer " + key, "Content-Type": "application/json"})
             response = connection.getresponse()
-            return {"status": response.status, "response": response.read().decode("utf-8")}
-        except (OSError, HTTPException, UnicodeError) as exc:
-            return {"transport_error": type(exc).__name__}
+            status = response.status
+            data = response.read()
+            try:
+                return {"status": response.status, "response": data.decode("utf-8")}
+            except UnicodeDecodeError:
+                return {"status": response.status, "response_base64": base64.b64encode(data).decode("ascii")}
+        except (OSError, HTTPException) as exc:
+            receipt = {"transport_error": type(exc).__name__}
+            if status is not None:
+                receipt["status"] = status
+            return receipt
         finally:
             connection.close()
     return post
@@ -125,6 +137,9 @@ class JevChoice:
         self.wire.append(wire)
         if "transport_error" in receipt or receipt["status"] != 200:
             raise ConnectionError("Jev request failed; see the transport receipt")
+        if "response_base64" in receipt:
+            wire["invalid_response"] = "response is not UTF-8"
+            return ""
         try:
             model, answer = _choice(receipt["response"], catalog, self.model)
         except (ValueError, TypeError, KeyError, RecursionError) as exc:
@@ -152,7 +167,14 @@ def replay(binding, wires, run):
             mismatch = True
             raise ValueError("Jev request differs from saved wire body")
         if "transport_error" in row:
-            return {"transport_error": row["transport_error"]}
+            return {k: row[k] for k in ("transport_error", "status") if k in row}
+        if "response_base64" in row:
+            data = base64.b64decode(row["response_base64"], validate=True)
+            try:
+                raw = data.decode("utf-8")
+            except UnicodeDecodeError:
+                return {"status": row["status"], "response_base64": row["response_base64"]}
+            return {"status": row["status"], "response": raw}
         return {"status": row["status"], "response": row["response"]}
 
     provider = JevChoice(binding["model"], selection=binding["selection"],
@@ -161,6 +183,7 @@ def replay(binding, wires, run):
     if binding != provider.identity():
         raise ValueError("invalid Jev binding")
     result = run(provider)
-    if mismatch or next(rows, None) is not None or json.dumps(provider.wire) != json.dumps(wires):
+    if (mismatch or next(rows, None) is not None
+            or json.dumps(provider.wire, sort_keys=True) != json.dumps(wires, sort_keys=True)):
         raise ValueError("Jev replay differs from transport evidence")
     return result

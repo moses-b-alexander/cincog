@@ -116,4 +116,13 @@ failures are recorded as service failures. The four-arm sweep stops dispatching
 on authentication, permission or rate-limit errors and reports remaining
 assignments as missing. A valid choice still passes through B's own admission
 and experiment-specific legality check before it can affect the game.
+If this adapter cannot represent a form, the session records `unsupported_form`
+and its public request before issuing a call. An HTTP receipt retains the status
+even when the body cannot be read. Non-UTF-8 bytes are preserved in
+`response_base64`. An invalid body with HTTP 200 goes through the response retry rule.
+
+Interpret a mean probability alongside its accepted-vector and planned-assignment
+counts. To distinguish repeated narrowly divided answers from inconsistent but
+decisive answers, inspect the individual vectors. A study with private vetoes
+can have valid provider vectors from attempts that never produced an admitted action.
 [TypeSafe Choice API](https://docs.typesafe.ai/primitives/choice)

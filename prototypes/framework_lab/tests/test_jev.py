@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from copy import deepcopy
 import io
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -34,6 +35,63 @@ def fixture(body):
 
 
 class JevTests(unittest.TestCase):
+    def test_session_separates_capability_veto_and_outage(self):
+        view = View("C", {}, {}, "choose")
+        free = Decision(view, (Form("say", (AsciiTextField("text", 16),)),))
+        finite = (Form("vote", (Field("side", ("heads", "tails")),)),)
+        veto = Decision(view, finite, legal=lambda _: False)
+        for decision, transport, status, calls in (
+                (free, fixture, "unsupported_form", 0), (veto, fixture, "exhausted", 2),
+                (veto, lambda b: {"status": 503, "response": "{}"}, "service_failure", 1)):
+            provider = JevChoice(MODEL, transport=transport)
+            def play(participant):
+                session = Session(participant)
+                session.perform("private-turn-id", decision, lambda _: self.fail("unexpected effect"))
+                return session.trace({"guess": None, "exact": None})
+            trace = play(provider)
+            event, = trace["decisions"]
+            self.assertEqual((event["status"], len(event["attempts"]), len(provider.wire)),
+                             (status, calls, calls))
+            self.assertEqual(replay(provider.identity(), provider.wire, play), trace)
+            counts = study.summarize([({}, trace)])
+            self.assertEqual((counts[status], counts["attempts"], counts["failed"]), (1, calls, 1))
+            if status == "unsupported_form":
+                self.assertEqual(event["request"], free.request())
+            if status == "exhausted":
+                first, second = provider.wire
+                self.assertEqual(first["body"], second["body"])
+                self.assertEqual(first["probabilities"], second["probabilities"])
+                self.assertNotIn("private-turn-id", json.dumps(first["body"]))
+
+    def test_unreadable_http_body_preserves_status_and_replay(self):
+        with (patch.dict(os.environ, {"TYPESAFE_API_KEY": "fixture"}),
+              patch("framework_lab.jev.HTTPSConnection") as factory):
+            response = factory.return_value.getresponse.return_value
+            for code, payload, status, calls in (
+                    (200, b"\xff", "exhausted", 2),
+                    (429, b"\xff", "service_failure", 1),
+                    (403, IncompleteRead(b""), "service_failure", 1)):
+                response.status = code
+                response.read.side_effect = payload if isinstance(payload, Exception) else None
+                response.read.return_value = payload
+                provider = JevChoice(MODEL)
+                run = lambda p: study.execute({"id": "trial", "fragment": "fire"}, p)
+                trace = run(provider)
+                self.assertEqual((trace["decisions"][0]["status"], len(provider.wire)), (status, calls))
+                self.assertTrue(all(w["status"] == code for w in provider.wire))
+                if isinstance(payload, bytes):
+                    self.assertEqual(provider.wire[0]["response_base64"], "/w==")
+                wires = [dict(reversed(list(w.items()))) for w in provider.wire]
+                self.assertEqual(replay(provider.identity(), wires, run), trace)
+            response.status = 429
+            response.read.side_effect = None
+            response.read.return_value = b"\xff"
+            with TemporaryDirectory() as tmp:
+                summary = study.run(Path(tmp, "receipts"), MODEL)
+            cells = summary["by_model"][MODEL].values()
+            self.assertEqual(sum(c["service_failure"] for c in cells), 1)
+            self.assertEqual(sum(c["not_started_or_unrecorded"] for c in cells), 31)
+
     def test_documented_choice_and_host_legality(self):
         # Published example answer from the TypeSafe Choice documentation.
         raw = ('{"model":"jev-1.14.0","answers":{"decision":{"type":"choice","choice":"returns",'

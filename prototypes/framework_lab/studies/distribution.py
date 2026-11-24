@@ -181,10 +181,11 @@ def summarize(pairs):
             exact += int(record["result"]["exact"])
         else:
             status[event["status"]] += 1
-    failed = status["service_failure"] + status["exhausted"]
+    failed = status["service_failure"] + status["exhausted"] + status["unsupported_form"]
     return {"planned": len(pairs), "attempts": attempts,
             "accepted_first": status["accepted_first"], "accepted_on_retry": status["accepted_on_retry"],
             "failed": failed, "exhausted": status["exhausted"], "service_failure": status["service_failure"],
+            **({"unsupported_form": status["unsupported_form"]} if status["unsupported_form"] else {}),
             "not_started_or_unrecorded": status["not_started_or_unrecorded"],
             "guess_counts": dict(words.most_common()), "focal_counts": {w: words[w] for w in FOCAL},
             "other_valid": sum(n for w, n in words.items() if w not in FOCAL), "exact": exact}
