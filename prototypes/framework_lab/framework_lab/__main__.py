@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import importlib
+from io import TextIOWrapper
 import json
 import math
 from pathlib import Path
@@ -33,9 +34,11 @@ def _read_json(path):
         number = float(value)
         return number if math.isfinite(number) else invalid(value)
 
-    with (gzip.open(path, "rt", encoding="utf-8-sig") if path.suffix.lower() == ".gz"
-          else path.open(encoding="utf-8-sig")) as stream:
-        result = json.load(stream, object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
+    with path.open("rb") as raw:
+        # Older CLI versions allowed plain JSON to be saved under any filename.
+        source = gzip.GzipFile(fileobj=raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw
+        with TextIOWrapper(source, encoding="utf-8-sig") as stream:
+            result = json.load(stream, object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
     if not isinstance(result, dict):
         raise ValueError("expected a JSON object")
     return result
@@ -121,7 +124,7 @@ def main(argv=None):
     parser.add_argument("--codebook", choices=("decimal", "ascii64"), help="LLM answer labels (default: decimal)")
     parser.add_argument("--selection", choices=("argmax", "sample"), help="action policy for scored participants")
     parser.add_argument("--model-seed", type=int, default=61101)
-    parser.add_argument("--output", type=Path, help="write the full trace to a new file")
+    parser.add_argument("--output", type=Path, help="write the full trace to a new file (use .gz for gzip compression)")
     _display_options(parser)
     args = parser.parse_args(argv[1:] if one else argv)
     if args.output and args.output.exists():
@@ -166,14 +169,16 @@ def main(argv=None):
             record["choice_view"] = view.config()
         if args.output:
             payload = json.dumps(record, indent=2, allow_nan=False) + "\n"
-            with args.output.open("x", encoding="utf8") as stream:
-                try:
-                    stream.write(payload)
-                    stream.flush()
-                except OSError:
-                    stream.close()
-                    args.output.unlink(missing_ok=True)
-                    raise
+            raw = args.output.open("xb")
+            try:
+                with raw:
+                    target = (gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=1, mtime=0)
+                              if args.output.suffix.lower() == ".gz" else raw)
+                    with TextIOWrapper(target, encoding="utf-8") as stream:
+                        stream.write(payload)
+            except OSError:
+                args.output.unlink(missing_ok=True)
+                raise
         rows = record["decisions"]
         summary = {"candidate": candidate, "case": case, "decisions": len(rows),
                    "attempts": sum(len(r["attempts"]) for r in rows),

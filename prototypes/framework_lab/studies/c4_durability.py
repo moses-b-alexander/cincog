@@ -79,7 +79,9 @@ def plan(out):
 
 
 def model_dir(out, model):
-    if any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:/" for ch in model):
+    parts = model.replace(":", "/").split("/")
+    if (any(not part.strip(".") for part in parts)
+            or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:/" for ch in model)):
         raise ValueError("invalid model tag")
     return out / model.replace(":", "_").replace("/", "_")
 
