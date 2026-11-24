@@ -127,7 +127,10 @@ def check(root, panel, reuse_checks=False):
         if rows is None:
             folder = model_dir(root, entry["model"])
             reason = None
-            for path in sorted(folder.glob("*.failure.json.gz")):
+            def failure_order(path):
+                parts = path.name.split(".")
+                return (parts[0], int(parts[1]) if parts[1].isdigit() else 1)
+            for path in sorted(folder.glob("*.failure.json.gz"), key=failure_order):
                 record = load(path)
                 trace = replay_choice_record(record)
                 event = trace["decisions"][0]
