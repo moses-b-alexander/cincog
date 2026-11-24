@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
+import gzip
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,7 @@ from framework_lab.__main__ import main, replay_choice_record
 from framework_lab.choices import ChoiceView, action_catalog, choice_reports
 from framework_lab.decision_spec import from_spec, run_spec
 from framework_lab.llama_decision import LlamaCppDecision, replay
+from framework_lab.ollama_decision import OllamaDecision
 from framework_lab.objects import AsciiTextField, Decision, Form, Session
 
 
@@ -91,6 +93,87 @@ class Filters(unittest.TestCase):
 
 
 class NativeScoring(unittest.TestCase):
+    def test_ascii_control_matches_the_native_menu_and_seeded_action(self):
+        class AsciiServer(Server):
+            def __call__(self, path, body):
+                if path == "/tokenize":
+                    body = dict(body)
+                    for i, ch in enumerate("ABC", 1):
+                        if body["content"] == "PROMPT" + ch:
+                            body["content"] = "PROMPT" + str(i)
+                result = super().__call__(path, body)
+                if path == "/completion":
+                    data = json.loads(result["text"])
+                    for row in data["completion_probabilities"][0]["top_logprobs"]:
+                        if 3 <= row["id"] <= 5:
+                            row["bytes"] = [ord("ABC"[row["id"] - 3])]
+                    result["text"] = json.dumps(data)
+                return result
+
+        scored = execute(AsciiServer(), codebook="ascii64", selection="sample", seed=19)
+        labels = list(action_catalog(from_spec(SPEC).request()["schema"]))
+        weights = dict(zip(labels, [.25, .50, .25]))
+        def native(body):
+            answer = {"type": "choice", "choice": labels[1], "confidence": .5, "probabilities": weights}
+            return {"status": 200, "response": json.dumps({"model": "native", "answers": {"decision": answer}})}
+        provider = OllamaDecision("native", selection="sample", seed=19, transport=native)
+        trace = run_spec(SPEC, provider)
+        self.assertEqual(scored["result"], trace["result"])
+        self.assertEqual(replay_choice_record(scored)["result"], trace["result"])
+        llm_row, = choice_reports(scored)
+        s1_row, = choice_reports({**trace, "wire": provider.wire, "binding": provider.identity()})
+        for left, right in zip(llm_row["choices"], s1_row["choices"], strict=True):
+            self.assertEqual(left["command"], right["command"])
+            self.assertAlmostEqual(left["probability"], right["probability"])
+        self.assertAlmostEqual(llm_row["menu_mass"], .4)
+
+    def test_decimal_byte_error_preserves_legacy_receipt(self):
+        def corrupt(path, out):
+            if path == "/completion":
+                out["completion_probabilities"][0]["top_logprobs"][4]["bytes"] = [90]
+        record = execute(Server(corrupt))
+        for wire in record["wire"]:
+            self.assertEqual(wire["invalid_response"], "code token bytes disagree with its decimal label")
+        self.assertNotIn("codebook", record["binding"])
+        replay_choice_record(record)
+
+    def test_space_joined_codes_and_canonical_token_echo(self):
+        class BoundaryServer(Server):
+            def __init__(self, canonical):
+                super().__init__()
+                self.canonical = canonical
+
+            def __call__(self, path, body):
+                def reply(obj):
+                    return {"status": 200, "text": json.dumps(obj)}
+                if path == "/apply-template":
+                    return reply({"prompt": "PROMPT "})
+                if path == "/tokenize":
+                    tokens = {"PROMPT ": [0, 1, 7], "PROMPT": [0, 1], "canonical": [7, 1]}
+                    for i, code in enumerate("ABC", 3):
+                        tokens["PROMPT " + code] = [0, 1, i]
+                    return reply({"tokens": tokens[body["content"]]})
+                if path == "/detokenize":
+                    assert body["tokens"] == [0, 1]
+                    return reply({"content": self.canonical})
+                result = super().__call__(path, body)
+                if path == "/completion":
+                    data = json.loads(result["text"])
+                    data["prompt"] = "canonical"
+                    for row in data["completion_probabilities"][0]["top_logprobs"]:
+                        if 3 <= row["id"] <= 5:
+                            row["bytes"] = [32, ord("ABC"[row["id"] - 3])]
+                    result = reply(data)
+                return result
+
+        record = execute(BoundaryServer("canonical"), codebook="ascii64")
+        self.assertEqual(record["decisions"][0]["status"], "accepted")
+        self.assertEqual(record["wire"][0]["code_separator"], " ")
+        self.assertEqual(replay_choice_record(record)["result"], record["result"])
+        wrong = execute(BoundaryServer("different"), codebook="ascii64")
+        self.assertEqual(wrong["decisions"][0]["status"], "exhausted")
+        replay_choice_record(wrong)
+
     def test_generic_tool_menu_and_native_conditional(self):
         server = Server()
         record = execute(server, {**SPEC, "display": {"top_k": 1}})
@@ -189,6 +272,10 @@ class NativeScoring(unittest.TestCase):
             with redirect_stdout(output):
                 self.assertEqual(main(["show", str(file), "--show", "top 1"]), 0)
             self.assertEqual(len(json.loads(output.getvalue())[0]["choices"]), 1)
+            compressed = Path(tmp, "record.json.gz")
+            compressed.write_bytes(gzip.compress(file.read_bytes()))
+            with redirect_stdout(StringIO()):
+                self.assertEqual(main(["replay", str(compressed)]), 0)
             record["wire"][0]["probabilities"] = {"option_1": 1, "option_2": 0, "option_3": 0}
             file.write_text(json.dumps(record), encoding="utf-8")
             with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
@@ -196,6 +283,19 @@ class NativeScoring(unittest.TestCase):
 
 
 class ToolSpecs(unittest.TestCase):
+    def test_resume_checks_later_existing_assignments_before_scoring(self):
+        from studies.c4_durability import model_dir, plan, run_cells, save
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            jobs = plan(out)
+            folder = model_dir(out, "test")
+            folder.mkdir()
+            save(folder / (jobs[-1]["id"] + ".json.gz"), {"assignment": jobs[0]})
+            server = Server()
+            with self.assertRaisesRegex(ValueError, "wrong assignment"):
+                run_cells(out, "test", lambda seed: LlamaCppDecision("test", seed=seed, transport=server))
+            self.assertEqual(server.calls, [])
+
     def test_same_action_in_correlated_forms(self):
         spec = deepcopy(SPEC)
         spec["tools"] = [tool("send", size={"type": "integer", "enum": [i]},

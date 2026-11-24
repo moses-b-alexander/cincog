@@ -33,16 +33,20 @@ def _http(port, path, body):
         conn.close()
 
 
-def _messages(request, catalog):
+ASCII_CODES = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?"
+
+
+def _messages(request, catalog, codes, codebook):
     visible = {k: request[k] for k in ("role", "observation", "objective", "instruction")}
-    visible["choices"] = {str(i): command for i, command in enumerate(catalog.values(), 1)}
-    return [{"role": "system", "content": "Choose an offered action. Answer with its assigned decimal code alone."},
+    visible["choices"] = dict(zip(codes, catalog.values(), strict=True))
+    kind = "decimal" if codebook == "decimal" else "case-sensitive single-character"
+    return [{"role": "system", "content": f"Choose an offered action. Answer with its assigned {kind} code alone."},
             {"role": "user", "content": json.dumps(visible, ensure_ascii=False, separators=(",", ":"))}]
 
 
-def _distribution(scores, code_ids, catalog, vocab):
+def _distribution(scores, code_ids, codes, catalog, vocab, codebook, separator):
     labels = list(catalog)
-    by_id = {tid: (labels[i], str(i + 1).encode()) for i, tid in enumerate(code_ids)}
+    by_id = {tid: (label, (separator + code).encode("ascii")) for tid, label, code in zip(code_ids, labels, codes, strict=True)}
     logps = {}
     if len(scores) != vocab:
         raise ValueError("incomplete vocabulary readout from llama.cpp")
@@ -60,7 +64,8 @@ def _distribution(scores, code_ids, catalog, vocab):
         if tid in by_id:
             label, piece = by_id[tid]
             if row["bytes"] != list(piece):
-                raise ValueError("code token bytes disagree with its decimal label")
+                kind = "decimal" if codebook == "decimal" else "assigned"
+                raise ValueError(f"code token bytes disagree with its {kind} label")
             logps[label] = lp
     vocab_mass = math.fsum(vocabulary_weights)
     if not math.isclose(vocab_mass, 1.0, rel_tol=0, abs_tol=0.001):
@@ -79,12 +84,18 @@ def _distribution(scores, code_ids, catalog, vocab):
 class LlamaCppDecision:
     """Use one coded, finite readout for any public Decision's role, spec and tool forms."""
 
-    def __init__(self, model, *, port=8080, selection="argmax", seed=61101, transport=None):
+    def __init__(self, model, *, port=8080, selection="argmax", seed=61101, codebook="decimal",
+                 canonical_echo=True, join_separator=True, transport=None):
         if not isinstance(model, str) or not model.strip() or type(port) is not int or not 1 <= port <= 65535:
             raise ValueError("supply a model alias and a loopback server port")
         if selection not in ("argmax", "sample") or type(seed) is not int:
             raise ValueError("expected argmax or sample and an integer seed")
         self.model = model
+        if codebook not in ("decimal", "ascii64"):
+            raise ValueError("unknown next-token codebook")
+        self.codebook = codebook
+        self.canonical_echo = codebook == "ascii64" and canonical_echo
+        self.join_separator = codebook == "ascii64" and join_separator
         self.port = port
         self.selection = selection
         self.seed = seed
@@ -95,6 +106,9 @@ class LlamaCppDecision:
 
     def identity(self):
         return {"provider": "local_llama_next_token", "model": self.model, "port": self.port,
+                **({"codebook": self.codebook} if self.codebook != "decimal" else {}),
+                **({"canonical_echo": True} if self.canonical_echo else {}),
+                **({"join_separator": True} if self.join_separator else {}),
                 "selection": self.selection, "selection_seed": self.seed if self.selection == "sample" else None}
 
     def __call__(self, request):
@@ -145,27 +159,55 @@ class LlamaCppDecision:
             self.runtime = runtime
         elif self.runtime != runtime:
             raise ValueError("model or tokenizer binding changed within this participant")
-        prompt = query("/apply-template", {"messages": _messages(request, catalog)})["prompt"]
+        if self.codebook == "ascii64" and len(catalog) > len(ASCII_CODES):
+            raise UnsupportedTokenMenu("ascii64 supports at most 64 commands")
+        codes = list(ASCII_CODES[:len(catalog)]) if self.codebook == "ascii64" else [str(i) for i in range(1, len(catalog) + 1)]
+        prompt = query("/apply-template", {"messages": _messages(request, catalog, codes, self.codebook)})["prompt"]
         if not isinstance(prompt, str) or not prompt:
             raise ValueError("server returned no rendered prompt")
 
-        def tokenize(text):
-            return query("/tokenize", {"content": text, "add_special": True, "parse_special": True})["tokens"]
+        bos = props.get("bos_token")
+        add_special = not (self.codebook == "ascii64" and bos and prompt.startswith(bos))
+
+        def tokenize(text, *, special=add_special):
+            return query("/tokenize", {"content": text, "add_special": special, "parse_special": True})["tokens"]
 
         prefix = tokenize(prompt)
+        if self.codebook == "ascii64" and prompt.rstrip().endswith("<think>"):
+            raise UnsupportedTokenMenu("rendered template opens a reasoning turn at the scoring position")
         if (not isinstance(prefix, list) or not prefix
                 or any(type(t) is not int or not 0 <= t < vocab for t in prefix)):
             raise ValueError("invalid prompt token IDs")
         if len(prefix) + 1 > ctx:
             raise UnsupportedTokenMenu("decision exceeds the model's slot context")
-        code_ids = []
-        for i in range(1, len(catalog) + 1):
-            joined = tokenize(prompt + str(i))
-            if not isinstance(joined, list) or any(type(t) is not int or not 0 <= t < vocab for t in joined):
-                raise ValueError("invalid tokenization reply")
-            if len(joined) != len(prefix) + 1 or joined[:-1] != prefix:
-                raise UnsupportedTokenMenu(f"code {i} is not a single token at the answer position")
-            code_ids.append(joined[-1])
+        # Always tokenize the original rendered prompt plus each printed code. If a
+        # tokenizer joins the final space to its answer, score that entire piece.
+        def bind_codes(base_ids):
+            code_ids = []
+            for code in codes:
+                joined = tokenize(prompt + code)
+                if not isinstance(joined, list) or any(type(t) is not int or not 0 <= t < vocab for t in joined):
+                    raise ValueError("invalid tokenization reply")
+                if len(joined) != len(base_ids) + 1 or joined[:-1] != base_ids:
+                    raise UnsupportedTokenMenu(f"code {code} is not a single token at the answer position")
+                code_ids.append(joined[-1])
+            return code_ids
+
+        separator = ""
+        try:
+            code_ids = bind_codes(prefix)
+        except UnsupportedTokenMenu:
+            if not self.join_separator or not prompt.endswith(" "):
+                raise
+            prefix = tokenize(prompt[:-1])
+            if not isinstance(prefix, list) or any(type(t) is not int or not 0 <= t < vocab for t in prefix):
+                raise ValueError("invalid prompt token IDs")
+            if not prefix or len(prefix) + 1 > ctx:
+                raise UnsupportedTokenMenu("single-space boundary falls outside the slot context")
+            code_ids = bind_codes(prefix)
+            separator = " "
+            wire["code_separator"] = separator
+        scored_prompt = prompt[:-1] if separator else prompt
         if len(set(code_ids)) != len(code_ids):
             raise UnsupportedTokenMenu("codes must map to distinct vocabulary tokens")
         wire["code_token_ids"] = code_ids
@@ -179,10 +221,17 @@ class LlamaCppDecision:
         if any(k not in effective or effective[k] != v for k, v in controls.items()):
             raise ValueError("effective readout settings differ from the request")
         steps = raw["completion_probabilities"]
-        if (raw["prompt"] != prompt or raw["model"] != self.model or raw["truncated"] is not False or raw["tokens_predicted"] != 1
+        exact_echo = raw["prompt"] == scored_prompt
+        if not exact_echo and self.codebook == "ascii64":
+            exact_echo = tokenize(raw["prompt"], special=False) == prefix
+            if not exact_echo and self.canonical_echo:
+                # Some tokenizers insert spaces when decoding around special tokens.
+                canonical = query("/detokenize", {"tokens": prefix, "special": True})["content"]
+                exact_echo = bool(canonical) and canonical == raw["prompt"]
+        if (not exact_echo or raw["model"] != self.model or raw["truncated"] is not False or raw["tokens_predicted"] != 1
                 or raw["tokens_evaluated"] != len(prefix) or len(steps) != 1):
             raise ValueError("model, context or output position differs from the requested decision")
-        return _distribution(steps[0]["top_logprobs"], code_ids, catalog, vocab)
+        return _distribution(steps[0]["top_logprobs"], code_ids, codes, catalog, vocab, self.codebook, separator)
 
 
 def replay(binding, wires, run):
@@ -200,7 +249,9 @@ def replay(binding, wires, run):
 
     participant = LlamaCppDecision(binding["model"], port=binding["port"], selection=binding["selection"],
                                    seed=binding["selection_seed"] if binding["selection"] == "sample" else 0,
-                                   transport=transport)
+                                   codebook=binding.get("codebook", "decimal"),
+                                   canonical_echo=binding.get("canonical_echo", False),
+                                   join_separator=binding.get("join_separator", False), transport=transport)
     if participant.identity() != binding:
         raise ValueError("invalid next-token binding")
     trace = run(participant)

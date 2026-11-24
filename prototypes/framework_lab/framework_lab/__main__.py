@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import importlib
 import json
 import math
@@ -32,7 +33,8 @@ def _read_json(path):
         number = float(value)
         return number if math.isfinite(number) else invalid(value)
 
-    with path.open(encoding="utf-8-sig") as stream:
+    with (gzip.open(path, "rt", encoding="utf-8-sig") if path.suffix.lower() == ".gz"
+          else path.open(encoding="utf-8-sig")) as stream:
         result = json.load(stream, object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
     if not isinstance(result, dict):
         raise ValueError("expected a JSON object")
@@ -92,7 +94,7 @@ def _inspect(argv, replaying):
         else:
             view = _view(args, record.get("choice_view") or {})
             print(json.dumps(choice_reports({**record, **trace}, view), allow_nan=False))
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, EOFError) as exc:
         parser.error(str(exc))
     return 0
 
@@ -116,6 +118,7 @@ def main(argv=None):
     providers.add_argument("--ollama-s1", metavar="MODEL", help="local Ollama native decision model")
     providers.add_argument("--llama-model", metavar="ALIAS", help="next-token scorer on a local llama.cpp server")
     parser.add_argument("--llama-port", type=int, help="loopback llama.cpp port (default 8080)")
+    parser.add_argument("--codebook", choices=("decimal", "ascii64"), help="LLM answer labels (default: decimal)")
     parser.add_argument("--selection", choices=("argmax", "sample"), help="action policy for scored participants")
     parser.add_argument("--model-seed", type=int, default=61101)
     parser.add_argument("--output", type=Path, help="write the full trace to a new file")
@@ -135,11 +138,14 @@ def main(argv=None):
             raise ValueError("a choice display or selection policy requires a scored participant")
         if args.llama_port is not None and args.llama_model is None:
             raise ValueError("--llama-port requires --llama-model")
+        if args.codebook is not None and args.llama_model is None:
+            raise ValueError("--codebook requires --llama-model")
         if scored and candidate != "objects":
             raise ValueError("choice adapters support candidate B (objects)")
         if args.llama_model is not None:
             provider = LlamaCppDecision(args.llama_model, port=8080 if args.llama_port is None else args.llama_port,
-                                        selection=args.selection or "argmax", seed=args.model_seed)
+                                        selection=args.selection or "argmax", seed=args.model_seed,
+                                        codebook=args.codebook or "decimal")
         elif args.ollama_s1 is not None:
             provider = OllamaDecision(args.ollama_s1, selection=args.selection or "argmax", seed=args.model_seed)
         elif args.ollama:
@@ -176,7 +182,7 @@ def main(argv=None):
             summary["choice_reports"] = choice_reports(record, view)
         print(json.dumps(summary, allow_nan=False))
         return 0 if all(r["status"] == "accepted" for r in rows) else 2
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, EOFError) as exc:
         parser.error(str(exc))
 
 
