@@ -56,73 +56,60 @@ installed. It records a battery event, scores the same event for lighting and
 saving charge, then runs a new trial with saving charge as the participant goal.
 The recorded call count distinguishes the offline analysis from the rerun.
 
-## Use a Jev System One participant
+## Use a native Ollama decision participant
 
-Import `JevChoice` from `framework_lab.jev` and pass it to the same `Session` or
-baseline `run` that you use with a scripted or Ollama participant. Supply a
-TypeSafe API key through `TYPESAFE_API_KEY` for hosted runs.
+Pass an installed decision model to `OllamaDecision` and give it to the same
+`Session` or baseline `run` used for any participant. The model receives the
+role, observation and objective in `state`. The question carries the instructions
+and the ordered menu. Its response reports a probability for every offered choice.
 
 ```python
-from framework_lab.jev import JevChoice
+from framework_lab.ollama_decision import OllamaDecision
 from framework_lab.objects import run
 
-participant = JevChoice("jev-1.14.0", selection="argmax")
+participant = OllamaDecision("kev:0.8b-q8_0", selection="argmax")
 trace = run("C2", participant)
 record = {"binding": participant.identity(), **trace, "wire": participant.wire}
 ```
 
-The installed CLI writes the full baseline record. In the source study
-directory (`prototypes/framework_lab`), these commands preview a C4 study, run
-it in a new directory and reconstruct its results offline.
+The installed baseline CLI writes the full trace. Replay and study scripts run
+from the source study directory, `prototypes/framework_lab`.
 
 ```console
-cincog-lab objects C2 --jev jev-1.14.0 --output football.json
+cincog-lab objects C2 --ollama-s1 kev:0.8b-q8_0 --output football.json
 python replay_live.py football.json
-python -m studies.distribution plan --jev jev-1.14.0
-python -m studies.distribution run --jev jev-1.14.0 --output jev-c4
-python -m studies.distribution check --output jev-c4
+python -m studies.distribution plan --ollama-s1 kev:0.8b-q8_0
+python -m studies.distribution run --ollama-s1 kev:0.8b-q8_0 --selection sample --output native-c4
+python -m studies.distribution check --output native-c4
 ```
 
-The four-arm study plans 32 hosted decisions, eight per clue, with the same
-target, bank, order and instructions as the Ollama receiver study. The unfiltered
-64-word vector is available in each successful wire record. Summaries contain
-the mean reported probability per word, the number of contributing vectors,
-the actual selected-word counts, and failure and missing-assignment counts.
-For a paid study, inspect the manifest with `plan` before running it.
+The four-arm study schedules eight decisions per clue. Its summaries report
+the mean probability for every word, how many vectors contributed, counts of
+sampled or highest-probability choices and the number of failed or missing assignments.
 
-Each Jev request contains the participant's role, observation and objective in
-`state`. The question contains its instructions and the ordered choices. The
-adapter expands each finite action form separately. For C4, option names are
-the words themselves. For C2, each option describes a complete typed JSON
-command, including the explicit hold. A decision with an open-ended text
-field requires a different participant or an experiment-defined finite menu.
+The adapter expands each finite action form separately to preserve its argument
+constraints. For C4, the word itself names the full command. For C2, each
+option describes a complete typed JSON command, including the explicit hold.
+A decision with an open-ended field requires an experiment-defined finite
+menu or a participant that can supply free text.
 
-The default policy uses Jev's reported highest-probability choice, including
-its tie decision. `--selection sample` instead draws locally in catalogue order
-using the reported weights. The baseline CLI's `--model-seed` and the study's
-assignment seeds control only that local draw. The adapter records the requested
-and returned model IDs and sends no temperature or seed to Jev. Prefer a versioned
-model ID for like-for-like comparisons.
+The default policy uses the model's reported highest-probability selection,
+including its handling of ties. `--selection sample` draws locally from the
+weights in catalogue order. The baseline CLI's `--model-seed` and the study's
+assignment seeds control the local draws. The raw reply, returned model tag,
+probabilities, confidence, reported winner and played selection are recorded
+separately. The local server must return the requested tag.
 
-For inspection, `wire[].response` is the original service reply. The B attempt's
-`raw` contains the adapter's translated action text, or an empty string when
-the service returned an invalid choice. Each accepted wire receipt separately
-records the reported choice, locally selected option, confidence and full vector.
+The adapter checks for duplicate keys, non-finite or out-of-range weights,
+missing or extra options, a total more than 0.000001 from one and an inconsistent
+winner. A malformed reply gets one retry. HTTP and connection failures are
+recorded as service failures. Unreadable or non-UTF-8 bodies retain the available
+status and non-UTF-8 bytes are stored in `response_base64`. A public form the
+participant cannot enumerate records `unsupported_form` before any request.
+A valid choice still passes through host admission and the experiment's private
+legality predicate before it can affect the game.
 
-An incomplete probability map, an out-of-range value, a total differing from
-one by more than 0.000001, or an inconsistent highest-probability choice makes
-the reply invalid. B then applies its one-retry rule. HTTP and connection
-failures are recorded as service failures. The four-arm sweep stops dispatching
-on authentication, permission or rate-limit errors and reports remaining
-assignments as missing. A valid choice still passes through B's own admission
-and experiment-specific legality check before it can affect the game.
-If this adapter cannot represent a form, the session records `unsupported_form`
-and its public request before issuing a call. An HTTP receipt retains the status
-even when the body cannot be read. Non-UTF-8 bytes are preserved in
-`response_base64`. An invalid body with HTTP 200 goes through the response retry rule.
-
-Interpret a mean probability alongside its accepted-vector and planned-assignment
-counts. To distinguish repeated narrowly divided answers from inconsistent but
-decisive answers, inspect the individual vectors. A study with private vetoes
-can have valid provider vectors from attempts that never produced an admitted action.
-[TypeSafe Choice API](https://docs.typesafe.ai/primitives/choice)
+Interpret mean probabilities alongside the counts of planned assignments and
+accepted vectors. Individual responses distinguish repeated uncertainty from
+variation across decisive answers. A private host veto can leave valid native
+vectors in the trace of a decision that produced no admitted action.

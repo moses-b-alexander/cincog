@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from framework_lab.domain import WORDS
-from framework_lab.jev import JevChoice, replay as replay_jev
+from framework_lab.ollama_decision import OllamaDecision, replay as replay_decision
 from framework_lab.objects import Decision, Field, Form, Session, View
 from framework_lab.providers import LocalOllama
 
@@ -61,13 +61,13 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def plan(jev_model=None, selection="argmax"):
-    if selection not in ("argmax", "sample") or (jev_model is None and selection != "argmax"):
-        raise ValueError("Jev selection must be argmax or sample")
-    if jev_model is not None and (not isinstance(jev_model, str) or not jev_model.strip()):
-        raise ValueError("supply a Jev model ID")
-    models = (jev_model,) if jev_model else MODELS
-    settings = ({"provider": "typesafe_choice", "selection": selection} if jev_model
+def plan(decision_model=None, selection="argmax"):
+    if selection not in ("argmax", "sample") or (decision_model is None and selection != "argmax"):
+        raise ValueError("Native decision selection must be argmax or sample")
+    if decision_model is not None and (not isinstance(decision_model, str) or not decision_model.strip()):
+        raise ValueError("supply a local decision model ID")
+    models = (decision_model,) if decision_model else MODELS
+    settings = ({"provider": "local_ollama_systemone", "selection": selection} if decision_model
                 else {"temperature": TEMPERATURE})
     return {"version": 1, "target": TARGET, "word_bank": list(WORDS),
             "prompt": INSTRUCTION, **settings, "models": list(models),
@@ -81,13 +81,13 @@ def execute(row, provider):
     return session.trace({"guess": guess, "exact": guess == TARGET if command else None})
 
 
-def run(out, jev_model=None, selection="argmax", *, transport=None):
-    manifest = plan(jev_model, selection)
+def run(out, decision_model=None, selection="argmax", *, transport=None):
+    manifest = plan(decision_model, selection)
     bindings = {}
 
     def participant(model, seed):
-        if jev_model:
-            return JevChoice(model, selection=selection, seed=seed, transport=transport)
+        if decision_model:
+            return OllamaDecision(model, selection=selection, seed=seed, transport=transport)
         return LocalOllama(model, seed, temperature=TEMPERATURE)
 
     for model in manifest["models"]:
@@ -98,7 +98,7 @@ def run(out, jev_model=None, selection="argmax", *, transport=None):
     save(out / "models.json", bindings)
     for row in manifest["assignments"]:
         provider = participant(row["model"], row["seed"])
-        if jev_model:
+        if decision_model:
             binding = provider.identity()
         else:
             binding = {**bindings[row["model"]], "seed": row["seed"]}
@@ -107,7 +107,7 @@ def run(out, jev_model=None, selection="argmax", *, transport=None):
             "assignment": row, "binding": binding,
             **trace, "wire": provider.wire,
         })
-        if jev_model and any(w.get("status") in (401, 403, 429) for w in provider.wire):
+        if decision_model and any(w.get("status") in (401, 403, 429) for w in provider.wire):
             break
     return check(out)
 
@@ -193,14 +193,14 @@ def summarize(pairs):
 
 def check(out):
     manifest = load(out / "manifest.json")
-    jev = manifest.get("provider") == "typesafe_choice"
-    expected = plan(manifest["models"][0], manifest["selection"]) if jev else plan()
+    native_decision = manifest.get("provider") == "local_ollama_systemone"
+    expected = plan(manifest["models"][0], manifest["selection"]) if native_decision else plan()
     if manifest != expected:
         raise ValueError("manifest differs from this fixed study")
     bindings = load(out / "models.json")
-    if jev:
+    if native_decision:
         model = manifest["models"][0]
-        if bindings != {model: {"provider": "typesafe_choice", "model": model,
+        if bindings != {model: {"provider": "local_ollama_systemone", "model": model,
                                 "selection": manifest["selection"]}}:
             raise ValueError("provider bindings differ from the manifest")
     pairs = []
@@ -209,12 +209,12 @@ def check(out):
         record = load(path) if path.exists() else None
         if record is not None:
             try:
-                if jev:
+                if native_decision:
                     seed = row["seed"] if manifest["selection"] == "sample" else None
                     binding = {**bindings[row["model"]], "selection_seed": seed}
                     if record["assignment"] != row or record["binding"] != binding:
                         raise ValueError("assignment or binding mismatch")
-                    trace = replay_jev(binding, record["wire"], lambda p: execute(row, p))
+                    trace = replay_decision(binding, record["wire"], lambda p: execute(row, p))
                     if any(json.dumps(v) != json.dumps(record[k]) for k, v in trace.items()):
                         raise ValueError("replayed trace differs from saved trace")
                 else:
@@ -229,7 +229,7 @@ def check(out):
         for model in manifest["models"]:
             subset = [(r, d) for r, d in matching if r["model"] == model]
             cell = summarize(subset)
-            if jev:
+            if native_decision:
                 accepted = [d["wire"][-1] for _, d in subset
                             if d and d["decisions"][0]["status"] == "accepted"]
                 cell["vector_count"] = len(accepted)
@@ -246,24 +246,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["plan", "run", "check"])
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--jev", metavar="MODEL", help="use Jev Choice on the same four arms")
+    parser.add_argument("--ollama-s1", metavar="MODEL", help="use a native local Ollama decision model on the same four arms")
     parser.add_argument("--selection", choices=("argmax", "sample"))
     args = parser.parse_args()
-    if args.selection and not args.jev:
-        parser.error("--selection requires --jev")
+    if args.selection and not args.ollama_s1:
+        parser.error("--selection requires --ollama-s1")
     if args.mode == "plan":
         if args.output:
             parser.error("plan prints the manifest to standard output")
-        print(json.dumps(plan(args.jev, args.selection or "argmax"), indent=2))
+        print(json.dumps(plan(args.ollama_s1, args.selection or "argmax"), indent=2))
         raise SystemExit(0)
-    if not args.output or (args.mode == "check" and args.jev):
+    if not args.output or (args.mode == "check" and args.ollama_s1):
         parser.error("supply --output; check reads provider settings from the saved manifest")
     try:
-        summary = (run(args.output, args.jev, args.selection or "argmax")
+        summary = (run(args.output, args.ollama_s1, args.selection or "argmax")
                    if args.mode == "run" else check(args.output))
     except ValueError as exc:
         parser.exit(2, f"{exc}\n")
     print(json.dumps(summary["by_model"], indent=2))
-    if args.mode == "run" and args.jev:
-        cells = summary["by_model"][args.jev].values()
+    if args.mode == "run" and args.ollama_s1:
+        cells = summary["by_model"][args.ollama_s1].values()
         raise SystemExit(2 if any(c["failed"] or c["not_started_or_unrecorded"] for c in cells) else 0)

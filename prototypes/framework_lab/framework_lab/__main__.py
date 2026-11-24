@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 
 from .domain import settings
-from .jev import JevChoice
 from .ollama_decision import OllamaDecision
 from .providers import LocalOllama, scripted
 
@@ -22,7 +21,6 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, help="baseline settings as JSON")
     providers = parser.add_mutually_exclusive_group()
     providers.add_argument("--ollama", metavar="LOCAL_MODEL", help="use an already-installed local model")
-    providers.add_argument("--jev", metavar="MODEL", help="use TypeSafe Jev Choice with candidate B")
     providers.add_argument("--ollama-s1", metavar="MODEL", help="use a native local Ollama decision model")
     parser.add_argument("--selection", choices=("argmax", "sample"), help="decision model action policy (default: argmax)")
     parser.add_argument("--model-seed", type=int, default=61101)
@@ -32,27 +30,26 @@ def main(argv=None):
         parser.error("choose a new output file")
     cfg = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
     resolved = settings(args.case, cfg)
-    choice_model = args.jev or args.ollama_s1
-    if args.selection and not choice_model:
-        parser.error("--selection requires --ollama-s1 or --jev")
-    if choice_model and args.candidate != "objects":
+    use_decision = args.ollama_s1 is not None
+    if args.selection and not use_decision:
+        parser.error("--selection requires --ollama-s1")
+    if use_decision and args.candidate != "objects":
         parser.error("choice adapters support candidate B (objects)")
-    if choice_model:
+    if use_decision:
         try:
-            adapter = OllamaDecision if args.ollama_s1 else JevChoice
-            provider = adapter(choice_model, selection=args.selection or "argmax", seed=args.model_seed)
+            provider = OllamaDecision(args.ollama_s1, selection=args.selection or "argmax", seed=args.model_seed)
         except ValueError as exc:
             parser.error(str(exc))
     elif args.ollama:
         provider = LocalOllama(args.ollama, args.model_seed)
     else:
         provider = scripted
-    binding = provider.identity() if args.ollama or choice_model else {"provider": "scripted"}
+    binding = provider.identity() if args.ollama or use_decision else {"provider": "scripted"}
     package = importlib.import_module(f"framework_lab.{args.candidate}")
     trace = package.run(args.case, provider, cfg)
     record = {"version": 1, "candidate": args.candidate, "case": args.case,
               "settings": resolved, "binding": binding, **trace}
-    if args.ollama or choice_model:
+    if args.ollama or use_decision:
         record["wire"] = provider.wire
     if args.output:
         with args.output.open("x", encoding="utf-8") as stream:

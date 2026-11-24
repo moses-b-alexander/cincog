@@ -5,7 +5,7 @@ from importlib import import_module
 import json
 from pathlib import Path
 from zipfile import ZipFile
-from framework_lab.jev import replay as replay_jev
+from framework_lab.ollama_decision import replay as replay_decision
 
 
 def require(condition, description):
@@ -14,14 +14,15 @@ def require(condition, description):
 
 
 def verify(record):
-    if record["binding"]["provider"] in ("typesafe_choice", "local_ollama_systemone"):
+    if record["binding"]["provider"] == "local_ollama_systemone":
         from framework_lab.objects import run
-        require(record["candidate"] == "objects", "Jev candidate")
-        trace = replay_jev(record["binding"], record["wire"],
+        require(record["candidate"] == "objects", "native decision candidate")
+        trace = replay_decision(record["binding"], record["wire"],
                            lambda provider: run(record["case"], provider, record["settings"]))
         for key, value in trace.items():
             require(json.dumps(value) == json.dumps(record[key]), key)
         return Counter(row["status"] for row in trace["decisions"])
+    require(record["binding"]["provider"] == "local_ollama", "unsupported provider binding")
     # LocalOllama sends this exact schema in both Ollama format and the system message.
     calls = iter(zip(record["wire"],
                      (a for d in record["decisions"] for a in d["attempts"]), strict=True))
