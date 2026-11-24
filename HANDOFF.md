@@ -1,6 +1,6 @@
 # Current handoff
 
-For the 0.1 review, use the [research and release handoff](docs/future.md). The current participant scope is B with Ollama's native finite-choice probability adapter. The [earlier committee report](docs/tasks/034-s1-staging.md) records the original model-boundary review.
+Start the next local Astra Ultra work chat with the [November 23 continuation brief](docs/handoffs/2026-11-23-astra-ultra.md). The researcher wants to design a game experiment with native System One participants and finish the 0.1 release against its [acceptance criteria](docs/future.md). Either can go first. The existing November 24 noon ET job owns the scheduled release.
 
 **November 23 study handoff.** The completed five-checkpoint C4 sweep is on the local 0.1 staging line at `523e6a6`. Its 15,000 verified decisions cover 104 distinct model-visible inputs per checkpoint. Every repeated input within each checkpoint gave the same full vector. Use these receipts to rescore fixed choices and to compare selection policies. New interventions on prompt wording, delivered formatting, menu order or bank membership need new paired model calls. [Design boundary](docs/design.md) · [Evidence and commands](docs/research/c4-native-choice.md) · [Next experiments](docs/future.md#system-one-experiments-after-the-baseline)
 
