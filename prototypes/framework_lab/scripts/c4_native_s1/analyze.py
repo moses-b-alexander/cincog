@@ -330,6 +330,38 @@ def overlay_specs(bank, draws, projected, targets):
     return specs
 
 
+def rank_curves(out, models, panels, synthetic):
+    title = "How many words carry the probability?"
+    fig, axes = plt.subplots(1, len(panels), sharex=True, sharey=True, squeeze=False,
+                             figsize=(max(7, 4.3 * len(panels)), 5.15))
+    rows = []
+    for ax, (a, clue, n, means, _) in zip(axes[0], panels):
+        for m, model in enumerate(models):
+            strongest_first = np.sort(means[m])[::-1]
+            mass = np.r_[0., strongest_first.cumsum()]
+            k = np.arange(len(mass))
+            ax.step(k, mass, where="post", color=COLORS[m % len(COLORS)], lw=1.7)
+            ticks = [t for t in (1, 4, 8, 16, 32, 64) if t < len(k)]
+            ax.scatter(ticks, mass[ticks], s=13, color=COLORS[m % len(COLORS)],
+                       marker=MARKERS[m % len(MARKERS)])
+            rows.extend(dict(arm=ARMS[a], clue=clue, model=model, trials_per_model=n,
+                             top_words=int(rank), cumulative_mass=float(cum)) for rank, cum in zip(k, mass))
+        ax.set(title=f"{clue} · {ARMS[a]}\n{n} matched trials per model",
+               xlabel="Highest-probability words included", xlim=(0, len(means[0])), ylim=(0, 1.02))
+        ax.set_xticks([t for t in (0, 8, 16, 32, 48, 64) if t <= len(means[0])])
+        ax.grid(color=".89", lw=.6)
+    axes[0, 0].set_ylabel("Cumulative probability mass")
+    fig.suptitle(title, x=.025, y=.99, ha="left", fontweight="bold", fontsize=16)
+    legend(fig, models)
+    stamp(fig, synthetic, "Each model orders its own mean probabilities from largest to smallest. At k words, the curve gives their combined mass.")
+    fig.tight_layout(rect=(.01, .095, 1., .75))
+    name = "fragment_rank_curves.png"
+    fig.savefig(out / name, dpi=150)
+    plt.close(fig)
+    save_csv(out / "fragment_rank_curves.csv", rows)
+    return name, title
+
+
 def overlays(out, bank, models, probs, selected, projected, specs, synthetic):
     rows, figures = [], []
     for slug, title, panels in specs:
@@ -381,6 +413,8 @@ def overlays(out, bank, models, probs, selected, projected, specs, synthetic):
         fig.savefig(out/name,dpi=150)
         plt.close(fig)
         figures.append((name,title))
+        if slug == "firewood_fragments":
+            figures.append(rank_curves(out, models, panel_info, synthetic))
     if rows:
         save_csv(out/"clue_distributions.csv",rows)
     return figures
@@ -616,6 +650,9 @@ def detail(out, bank, models, draws, projected, targets, summary, groups, pairs,
     def pic(title):
         return f'<img src="{esc(linkmap[title])}" alt="{esc(title)}">'
     family_parts = []
+    if "How many words carry the probability?" in linkmap:
+        family_parts.append(pic("How many words carry the probability?") +
+                            '<p><a href="fragment_rank_curves.csv">Cumulative mass by model, fragment and rank</a></p>')
     for slug,title,panels in specs:
         families = []
         for a,clue,mask in panels:

@@ -52,3 +52,21 @@ python scripts/c4_native_s1/analyze.py --input OUTPUT
 ```
 
 The watcher writes `live.html` during data collection, then runs verification and produces `analysis/report.html` after all five models export their decisions. The final two commands reproduce those checks and figures directly. The repeatability table compares native vectors on identical public inputs, including the choice order. It also measures within-input total variation independently of the sampled words.
+
+## Observed results on November 23
+
+All 15,000 assignments produced verified native vectors on the first recorded attempt. The plan's SHA-256 was `afc8f17da2cfbfb6e0b28d99c6fe0e5ccbe770869f714249127d8a8546395c1c`. Each checkpoint received 104 distinct model-visible requests. For each of the 520 checkpoint/request combinations, every repeat returned exactly the same 64 probabilities. A local random draw could still select a different word.
+
+| Checkpoint | P(fireball given fire) | P(firewood given fire) | P(firework given fire) | P(firewood given frwo) |
+|---|---:|---:|---:|---:|
+| Kev 0.8B | 9.94% | 11.59% | 7.90% | 4.10% |
+| D3 2B | 59.45% | 17.53% | 13.33% | 8.52% |
+| D3 4B | 35.19% | 31.33% | 8.33% | 21.35% |
+| Kev 4B | 14.85% | 5.72% | 5.32% | 15.07% |
+| Kev 9B | 9.54% | 7.59% | 18.18% | 15.19% |
+
+There were 36 prefix trials showing `fire` and 13 alternating trials showing `frwo` per checkpoint. The fractional values are mean reported weights over all 64 options. D3 2B allocated 85.8% of its mass to words compatible with the scheduled prefix on average, 85.8% for suffixes and 19.3% for alternating letters. Even when the clue uniquely identifies a word in this bank, the model can distribute substantial mass elsewhere. The ordered bank, instruction and hidden rule are fixed aspects of the measurement. Word length is eight throughout.
+
+The updated native-only baseline also ran and replayed both C2 and C4 through the ordinary object API. C2's first 25-option numeric-action prompt exceeded the capacity of the C4-tuned D3 4B configuration and produced a recorded service failure. On the published D3 2B settings all four C2 decisions were accepted and replayed. GPU qualification applies to the tested menu and prompt.
+
+Open `runs/c4-native-s1-15000/analysis/report.html` for the full matrices and overlays. The offline explorer accepts any bank word and scheduled rule. The portable ZIP includes the report, original SQLite receipts, verifier, plotting scripts and checks of the six additional models.
