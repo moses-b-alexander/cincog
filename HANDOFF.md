@@ -2,6 +2,10 @@
 
 For the 0.1 review, use the [research and release handoff](docs/future.md). The current participant scope is B with Ollama's native finite-choice probability adapter. The [earlier committee report](docs/tasks/034-s1-staging.md) records the original model-boundary review.
 
+**November 23 study handoff.** The completed five-checkpoint C4 sweep is on the local 0.1 staging line at `523e6a6`. Its 15,000 verified decisions cover 104 distinct model-visible inputs per checkpoint. Every repeated input within each checkpoint gave the same full vector. Use these receipts to rescore fixed choices and to compare selection policies. New interventions on prompt wording, delivered formatting, menu order or bank membership need new paired model calls. [Design boundary](docs/design.md) · [Evidence and commands](docs/research/c4-native-choice.md) · [Next experiments](docs/future.md#system-one-experiments-after-the-baseline)
+
+The report watcher exited after verification. To resume exploring the saved data, open `runs/c4-native-s1-15000/analysis/target_explorer.html` locally. The viewer runs from the file and requires no inference or server. The phone edition uses private, cloud-stored static snapshots.
+
 This branch contains the JSON-only Python, Nagini and LangGraph prototype for C4 and fixed-personnel C2. The [current example](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
 
 Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.

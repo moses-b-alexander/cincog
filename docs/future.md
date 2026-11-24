@@ -23,11 +23,21 @@ Today's limited review concerns the S1 adapter boundary. Tomorrow's wider review
 
 Have each reviewer report independently before mixing groups. Draw mixed small committees with a recorded seed, exchange specific implementation and research challenges, and retest disputed claims. The top-level reviewer should report which findings changed the code or the interpretation, where groups disagreed, and what remains open. Human recruitment and synthetic agent review are different sources of evidence.
 
+## System One experiments after the baseline
+
+In C4, 1,000 target draws × three delivery rules × five checkpoints produced 15,000 real decisions. At each of the 520 distinct checkpoint/input combinations, all repeats returned exactly the same 64 weights. One native call per distinct combination would reproduce the vector-based estimates for this run when joined back to the original assignment counts. One random action cannot recover its underlying distribution. Many independent draws may still be useful for realized trajectories, rare outcomes or a stochastic participant. [Baseline and replay evidence](research/c4-native-choice.md)
+
+1. **Hold the vector fixed.** Rescore compatible-word mass, compare maximum-probability selection with sampling, or compute expected one-step utility as the sum of each action's probability times its payoff. For a prior over hidden targets, weight these conditional estimates by the intended target frequencies. Keep simulated draws labeled as such. In a sequential game a different action can lead to an unseen observation, which needs its own evaluation. If an objective or payoff is shown to the participant, changing that text is an input intervention.
+2. **Change one visible feature at a time.** Start with the same checkpoints, targets, clues, menu and semantic objective. Pair the baseline with an equivalent paraphrase or a change to *delivered* formatting. Record exactly what was sent, including punctuation and field structure. Changing only how saved results are displayed is an offline comparison. For menu order, counterbalance several permutations across matched clues and compare probabilities using word identity after reordering.
+3. **Treat the word bank as its own intervention.** Add or remove plausible distractors while holding target words and clues fixed. Report mass on the shared words and on alternatives introduced or removed. A word omitted from a menu was unavailable. Raw KL can be infinite on differing supports. Report full-menu changes and, if relevant, a separately labeled comparison conditioned on shared support.
+4. **Check the assumption economically.** Record the checkpoint digest, quantization, runtime version and settings, actual request and ordered menu. Repeat selected identical inputs within each condition and after a restart or version change. If the vectors vary materially, use repeats to measure that variation. Report the number of unique stimuli, native calls, repeat checks and downstream samples separately. Cache reuse is a proposed study option and must be visible in the run record.
+
+An initial comparison can use paired changes in probability mass on compatible words, full-vector total variation or Jensen–Shannon divergence, and a breakdown by clue ambiguity. With the bank and target schedule fixed, repeated calls on the same input provide a stability check. Generalization to other games, words or human behavior requires additional stimuli or independent evidence.
+
 ## After 0.1
 
 - **Interactive authoring.** Put the experiment, actions, objectives, agent settings, word bank and follow-up prompt on one editable preview. A researcher can refine a payoff or temperature before a run.
 - **Interactive results.** Selecting an existing C4 word should reveal its evidence. Selecting an untested word should show the study change, start an explicit new run, and preserve the earlier comparison. Regression and clustering recipes operate on identified runs.
-- **S1 research.** Compare reported mass across identical clues and menus. Check sensitivity to option order and repeated requests. Model-reported weights, selections made by a policy and human population frequencies answer different questions.
 - **Controlled fine-tuning.** Revisit how to orchestrate matched training and held-out evaluation from one checkpoint. The reciprocal-partner treatment was a proposal.
 - **Remote access.** Texting Dot did not reach the local checkout in the user's test. Access to the same chat and execution while the PC is off remain separate things to verify.
 
