@@ -36,6 +36,7 @@ An initial comparison can use paired changes in probability mass on compatible w
 
 ## After 0.1
 
+- **Score every legal action as menus grow.** Start with the same 25 C2 commands on D3 4B and test a physical batch of 2,048. The 1,025-token input fit the 4,096-token context but exceeded the original 512-token batch. For each backend, record which limit was reached and verify that every legal command has a score. The plan covers memory and quantization, context and native head limits, and scoring all conventional action codes when a provider returns only its top tokens. Apply top-K or cumulative displays after scoring. Record a hierarchical choice or changed menu as a separate experiment. [Action limits, remedies and checks](proposals/provider-portability.md#preserve-every-action)
 - **Interactive authoring.** Put the experiment, actions, objectives, agent settings, word bank and follow-up prompt on one editable preview. A researcher can refine a payoff or temperature before a run.
 - **Interactive results.** Selecting an existing C4 word should reveal its evidence. Selecting an untested word should show the study change, start an explicit new run, and preserve the earlier comparison. Regression and clustering recipes operate on identified runs.
 - **Controlled fine-tuning.** Revisit how to orchestrate matched training and held-out evaluation from one checkpoint. The reciprocal-partner treatment was a proposal.
