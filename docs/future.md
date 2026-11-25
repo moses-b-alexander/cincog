@@ -19,7 +19,7 @@ The registry should feel like a W&B run configuration: the researcher can inspec
 
 ## Review questions
 
-Today's limited review concerns the S1 adapter boundary. Tomorrow's wider review includes fresh social-science users and fresh software engineers. Ask researchers from survey research, behavioral psychology and experimental economics to specify an estimand, author or vary a study, and reproduce one displayed result. Ask engineers to check installation, the registry and public API, provider substitution, record compatibility and whether experiments can extend the package without modifying its core.
+The November 24 release review and targeted authoring review tested these questions with independent simulated researchers and software engineers. They authored an external study, changed its intervention, reconstructed paired outcomes from raw forecasts and tested whether a hidden outcome could leak despite successful replay. The [release report](tasks/038-registered-studies-release.md) records the fixed defects and what each committee could establish. A usability study with human researchers remains open.
 
 Have each reviewer report independently before mixing groups. Draw mixed small committees with a recorded seed, exchange specific implementation and research challenges, and retest disputed claims. The top-level reviewer should report which findings changed the code or the interpretation, where groups disagreed, and what remains open. Human recruitment and synthetic agent review are different sources of evidence.
 
