@@ -1,5 +1,7 @@
 # Framework selection lab
 
+For the 0.1 release, start with [registered studies](../../docs/registered-studies.md). The installable distribution here includes Candidate B, C2 and C4, and the historical comparison CLI.
+
 Three runnable alternatives for authors of coordinated-task experiments. Each exports a public API for writing a new task outside the installed package. The common CLI is a convenience for comparing C4 and spatial C2. Each candidate owns its model-decision boundary and study execution. They share the public fixture data, football physics, and transport adapters. The implementation uses the Python standard library at runtime.
 
 For a decision with a finite tool list, `cincog-lab score` runs a native System One participant or reads a local LLM's next-token probabilities. `cincog-lab show` ranks the saved choices by count or cumulative probability. See the [finite-choice guide](framework_lab/objects/AUTHOR.md#score-a-tool-list) and [example B decision](examples/elision-choice.json).

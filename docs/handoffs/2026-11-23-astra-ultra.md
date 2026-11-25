@@ -18,7 +18,7 @@ Candidate B's object API supports C2, C4, ordinary local chat participants and t
 
 Acceptance should be demonstrated outside the source checkout with a freshly installed wheel. Run both study entry points, preview the resolved control and alternate configuration, persist it with the results, register a third researcher-owned study through the public interface, and reconstruct a displayed number from raw records offline. Record the exact revision, commands and results. The scheduled review includes fresh research-user and engineering perspectives, mixed small committees and retests of material findings.
 
-The one-time release job runs **Tuesday, November 24, 2026 at 11:59 PM America/New_York** on the original work chat. It owns the implementation, final verification and requested private-repository release. The design chat delivered the finite-choice scorer and ranked displays to local staging at `5b518f2`. Read `docs/tasks/035-finite-choice-scoring.md` on that branch for the tested commands and interpretation of the Phi and Kev probabilities. Coordinate overlapping changes with the release owner and check whether a release already exists before publishing one.
+The researcher manually started the November 24 review with the original work chat as release owner. The later one-time trigger was removed. The design chat delivered the finite-choice scorer and subsequent model-prompt work for integration. See the [release review](../tasks/038-registered-studies-release.md) and [Task 035 checks](../tasks/035-finite-choice-scoring.md).
 
 ## Research artifact visibility and local state
 

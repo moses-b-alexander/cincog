@@ -1,5 +1,6 @@
 """Score a finite Decision on a loopback llama.cpp server using native next-token probabilities."""
 import base64
+from contextlib import contextmanager
 import gzip
 import hashlib
 from http.client import HTTPConnection, HTTPException
@@ -243,7 +244,8 @@ class LlamaCppDecision:
         return _distribution(steps[0]["top_logprobs"], code_ids, codes, catalog, vocab, self.codebook, separator)
 
 
-def replay(binding, wires, run):
+@contextmanager
+def replaying(binding, wires):
     """Rebuild tokenization, codebook, scores and played actions without contacting a server."""
     calls = iter(call for wire in wires for call in wire["calls"])
     mismatch = False
@@ -264,8 +266,12 @@ def replay(binding, wires, run):
                                    prompt_edits=binding.get("prompt_policy", "off"), transport=transport)
     if participant.identity() != binding:
         raise ValueError("invalid next-token binding")
-    trace = run(participant)
+    yield participant
     if (mismatch or next(calls, None) is not None
             or json.dumps(participant.wire, sort_keys=True) != json.dumps(wires, sort_keys=True)):
         raise ValueError("next-token replay differs from saved evidence")
-    return trace
+
+
+def replay(binding, wires, run):
+    with replaying(binding, wires) as participant:
+        return run(participant)

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "studies": {
+    "peer_forecast": {
+      "workflow": "studies.peer_forecast",
+      "version": "1",
+      "parameters": {},
+      "provider": {
+        "kind": "callable",
+        "factory": "forecaster",
+        "seed": 42
+      },
+      "assignments": [
+        {
+          "outcome": 0,
+          "first_signal": "favorable",
+          "second_signal": "unfavorable"
+        },
+        {
+          "outcome": 1,
+          "first_signal": "unfavorable",
+          "second_signal": "favorable"
+        }
+      ]
+    }
+  }
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cincog-framework-lab"
-version = "0.1.0"
-description = "Three independently authored coordination experiment runtimes"
+dynamic = ["version"]
+description = "Cincog coordination experiments with registered studies and offline replay"
 requires-python = ">=3.10"
 dependencies = []
 
@@ -13,7 +13,10 @@ dependencies = []
 cincog-lab = "framework_lab.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["framework_lab*"]
+include = ["framework_lab*", "studies.c2", "studies.c4"]
+
+[tool.setuptools.dynamic]
+version = {attr = "framework_lab.__version__"}
 
 [tool.setuptools.package-data]
-framework_lab = ["words.txt", "**/*.json", "**/*.md"]
+framework_lab = ["words.txt", "*.json", "**/*.json", "**/*.md"]

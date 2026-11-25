@@ -1,5 +1,6 @@
 """Offer finite action forms to a local Ollama System One participant and replay its native responses."""
 import base64
+from contextlib import contextmanager
 from http.client import HTTPConnection, HTTPException
 import json
 import math
@@ -121,7 +122,8 @@ class OllamaDecision:
         return json.dumps(catalog[selected], separators=(",", ":"))
 
 
-def replay(binding, wires, run):
+@contextmanager
+def replaying(binding, wires):
     """Recreate a trace from the raw local decision receipts without model calls."""
     rows = iter(wires)
     mismatch = False
@@ -149,8 +151,12 @@ def replay(binding, wires, run):
                               transport=transport)
     if binding != provider.identity():
         raise ValueError("invalid local decision binding")
-    result = run(provider)
+    yield provider
     if (mismatch or next(rows, None) is not None
             or json.dumps(provider.wire, sort_keys=True) != json.dumps(wires, sort_keys=True)):
         raise ValueError("local decision replay differs from transport evidence")
-    return result
+
+
+def replay(binding, wires, run):
+    with replaying(binding, wires) as provider:
+        return run(provider)

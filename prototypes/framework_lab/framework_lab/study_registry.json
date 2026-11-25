@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "studies": {
+    "c2": {
+      "workflow": "studies.c2",
+      "version": "1",
+      "parameters": {},
+      "provider": {
+        "kind": "first_legal"
+      },
+      "assignments": [
+        {}
+      ]
+    },
+    "c4": {
+      "workflow": "studies.c4",
+      "version": "1",
+      "parameters": {},
+      "provider": {
+        "kind": "callable",
+        "factory": "respondent",
+        "seed": 61101
+      },
+      "assignments": [
+        {}
+      ]
+    }
+  }
+}

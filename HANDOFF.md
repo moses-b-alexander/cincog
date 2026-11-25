@@ -1,6 +1,6 @@
 # Current handoff
 
-The local Astra Ultra chat, **System One Game Design**, has the [November 23 continuation brief](docs/handoffs/2026-11-23-astra-ultra.md). The original release chat owns the November 24, 2026 review and release job, scheduled for **11:59 PM ET**. The [0.1 acceptance criteria](docs/future.md) still apply.
+The researcher manually started the November 24 release review. The original release chat owns the single run and removed the duplicate scheduled trigger. The [registered study guide](docs/registered-studies.md) covers the installed commands, and the [release report](docs/tasks/038-registered-studies-release.md) records acceptance and review evidence. The local **System One Game Design** chat has the [research continuation brief](docs/handoffs/2026-11-23-astra-ultra.md).
 
 **November 24 prompt editor.** Integration source `9fbde2a` applies the qualified Baidu newline rule before ASCII64 tokenization and records the intervention. The ordinary scorer defaults to automatic edits on ASCII64. The durability study defaults to its original control and checks the saved policies of all requested checkpoints before model lookup or inference. The one-clue live comparison matched the earlier token prefix and action codes. [Acceptance evidence and limits](docs/tasks/037-model-prompt-edits.md)
 
@@ -8,7 +8,7 @@ The local Astra Ultra chat, **System One Game Design**, has the [November 23 con
 
 **November 24 staging review.** Local `codex/staging-0.1` includes the finite-choice scorer at `64572a2` and its verification report at `5b518f2`. Read `docs/tasks/035-finite-choice-scoring.md` on that branch. The release owner reran all 58 lab tests and the 60-decision historical archive. The installed wheel replayed eight decisions across five private records with socket connections blocked. Phi reports next-token probabilities conditional on the offered codes and retains their raw vocabulary mass. Kev reports its native distribution over the offered actions. A fresh live Phi call can produce a different vector. Use the saved record for exact replay.
 
-During clean-install qualification, make the author guide’s three-strategy example accessible from the installed package. The reviewed wheel includes an inline authoring example but omits the linked JSON file. Keep the private phone packet and raw model receipts out of release attachments. The installed study commands, external registry and independent reproduction of a registered result still need release evidence.
+The 0.1 package now includes the author guide's three-strategy JSON example. Keep the private phone packet and raw model receipts out of release attachments.
 
 **November 23 study handoff.** The completed five-checkpoint C4 sweep is on the local 0.1 staging line at `523e6a6`. Its 15,000 verified decisions cover 104 distinct model-visible inputs per checkpoint. Every repeated input within each checkpoint gave the same full vector. Use these receipts to rescore fixed choices and to compare selection policies. New interventions on prompt wording, delivered formatting, menu order or bank membership need new paired model calls. [Design boundary](docs/design.md) · [Evidence and commands](docs/research/c4-native-choice.md) · [Next experiments](docs/future.md#system-one-experiments-after-the-baseline)
 
@@ -32,7 +32,7 @@ Architecture update, 12 November 2026: read `docs/proposals/003-phase-core.md` f
 
 Current assignment: task 013, review and merge with independent post-merge confirmation. The task 012 delivery paragraph below records the preceding assignment.
 
-Latest task: `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: [Cincog GPU and cloud breakdown](https://chatgpt.com/c/6af6e7ce-5c18-83e9-b08a-76d8dcda2740). A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
+Latest task: `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: Cincog GPU and cloud breakdown. A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
 
 Task 010: `docs/tasks/010-cleanup-and-cloud-sizing.md`. Unnecessary validation artifacts, backups, the single-actor smoke output, duplicate top-level exports and the unused Claude launcher were removed at the user's request. All 25 files in the complete Ollama job and relay comparison were verified byte-identical. `runs/` now contains only those records and empty framework deletion state; service logs moved to `.cache/cincog/`. Future QA output belongs in `.pytest_cache/`. Cloud research is in `docs/cloud-options.md`; no provider was provisioned and no model inference was launched.
 
