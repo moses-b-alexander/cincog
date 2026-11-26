@@ -1,6 +1,10 @@
 # Current handoff
 
-Start the next local Astra Ultra work chat with the [November 23 continuation brief](docs/handoffs/2026-11-23-astra-ultra.md). The researcher wants to design a game experiment with native System One participants and finish the 0.1 release against its [acceptance criteria](docs/future.md). Either can go first. The existing November 24 noon ET job owns the scheduled release.
+Start a new Codex design chat with the [26 November continuation handoff](docs/handoffs/2026-11-26-codex-continuation.md). It reconciles the research backlog, records how to reach the named release chat, and points to the current Sunday release candidate.
+
+## Earlier handoffs
+
+The [November 23 continuation brief](docs/handoffs/2026-11-23-astra-ultra.md) records the original two priorities. The 0.1 release shipped on November 24. The [verified intermediate handoff](docs/handoffs/2026-11-26-system-one-intermediate.md) supplies C4 and C2 evidence for the subsequent 0.1.1 presentation.
 
 **November 23 study handoff.** The completed five-checkpoint C4 sweep is on the local 0.1 staging line at `523e6a6`. Its 15,000 verified decisions cover 104 distinct model-visible inputs per checkpoint. Every repeated input within each checkpoint gave the same full vector. Use these receipts to rescore fixed choices and to compare selection policies. New interventions on prompt wording, delivered formatting, menu order or bank membership need new paired model calls. [Design boundary](docs/design.md) · [Evidence and commands](docs/research/c4-native-choice.md) · [Next experiments](docs/future.md#system-one-experiments-after-the-baseline)
 
