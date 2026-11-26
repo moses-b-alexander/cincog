@@ -20,6 +20,7 @@ The researcher sees some older chats in both ChatGPT and Codex and the newer rel
 - **System One Game Design** is the previous local Codex design chat, ID `01a20b60-e037-72f1-972c-649026e199b7`. Its local test to **C4 And Type Relationships**, the earlier 0.1 release owner, received `ACK C4-N26-L7`.
 - **Plan C4 C2 Release** is the manually created ChatGPT conversation, ID `6b085b58-9034-83e9-aa4e-c0883385743d`. From the design chat, listing the ChatGPT conversations, reading that named chat and sending to its conversation ID with the host omitted succeeded. Its reply was `ACK C4-NAMED-26`. An earlier send to a separate durable execution ID failed on the workspace path. Use the named conversation for release coordination.
 - An acknowledgment in the receiving conversation establishes delivery and a readable reply. That session reported it lacked an outgoing named-chat tool, so an independently initiated send back to the design chat remains unverified. If asked to test both directions, use two fresh random test values, one originated by each chat, and verify each in the intended recipient's history. A new session should check its actual tools. For authorized coordination when messaging is unavailable, a saved file, exact revision and a short pasted pointer already worked.
+- **Continue Cincog release and design**, local Codex ID `01a219bb-954d-77b2-917d-ef8ec2f7bb94`, is the execution successor coordinating Sunday UI and Pages. It and **System One Game Design** each originated a fresh challenge and verified the other's SHA-256 reply in the receiving chat. This establishes two-way messaging for this local Codex pair. The separately created ChatGPT conversation above has its own delivery record.
 
 ## What is complete and what Sunday still needs
 
@@ -45,6 +46,8 @@ Three instructions were present only in the native-sweep checkout's edited `docs
 The release candidate's static walkthrough addresses one recorded experiment. General editable study previews, launching a new study from a result, controlled fine-tuning and phone-to-desktop execution remain longer-term items in [future.md](../future.md).
 
 ## First decision for the next design session
+
+The [offline audit of all 192 word–rule pairs](../proposals/c4-b-rule-visibility.md) found one clue, `wood`, where disclosing the active rule narrows the compatible targets. Use that case for a disclosure pilot. To study B's ability to help C, keep the active rule hidden and compare B's word-specific choices with the same mix of rules reassigned across targets. Rudi's choice of research priority precedes new model calls.
 
 **Suggested first discussion:** should C know which rule B chose? The smallest continuation of the existing C4 baseline gives C the clue and the possible rules and keeps the active rule hidden. Revealing it would introduce a second information treatment. Once the researcher chooses, draft the smallest paired B→C study, declare the baseline assignment and which outcome matters (such as C's weight on A's word or realized recovery), and check the actual public requests before running models. The receiver-only sweep can inform the design; new model-visible requests require new measurements.
 
