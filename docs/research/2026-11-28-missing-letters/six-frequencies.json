@@ -1,0 +1,136 @@
+{
+  "source": "Hermit Dave FrequencyWords, English OpenSubtitles 2018 (full list)",
+  "url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/en/en_full.txt",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "full_file_sha256": "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506",
+  "words": {
+    "staled": {
+      "rank": 919771,
+      "count": 1
+    },
+    "unreal": {
+      "rank": 12131,
+      "count": 1851
+    },
+    "livest": {
+      "rank": 109659,
+      "count": 37
+    },
+    "vestal": {
+      "rank": 45641,
+      "count": 188
+    },
+    "lieder": {
+      "rank": 151795,
+      "count": 21
+    },
+    "surety": {
+      "rank": 39945,
+      "count": 242
+    },
+    "listed": {
+      "rank": 7089,
+      "count": 4233
+    },
+    "reveal": {
+      "rank": 3440,
+      "count": 11310
+    },
+    "retype": {
+      "rank": 99685,
+      "count": 43
+    },
+    "realty": {
+      "rank": 30332,
+      "count": 401
+    },
+    "relive": {
+      "rank": 15684,
+      "count": 1231
+    },
+    "unsure": {
+      "rank": 16697,
+      "count": 1114
+    },
+    "enlist": {
+      "rank": 16988,
+      "count": 1081
+    },
+    "suture": {
+      "rank": 18410,
+      "count": 948
+    },
+    "allied": {
+      "rank": 9445,
+      "count": 2727
+    },
+    "repeal": {
+      "rank": 37888,
+      "count": 267
+    },
+    "dialed": {
+      "rank": 14312,
+      "count": 1424
+    },
+    "direst": {
+      "rank": 89138,
+      "count": 53
+    },
+    "distal": {
+      "rank": 34785,
+      "count": 313
+    },
+    "herein": {
+      "rank": 37315,
+      "count": 275
+    },
+    "lisped": {
+      "rank": 370074,
+      "count": 5
+    },
+    "pealed": {
+      "rank": 218244,
+      "count": 11
+    },
+    "redial": {
+      "rank": 48421,
+      "count": 169
+    },
+    "reedit": {
+      "rank": 182083,
+      "count": 15
+    },
+    "reined": {
+      "rank": 80449,
+      "count": 64
+    },
+    "relist": {
+      "rank": 428396,
+      "count": 4
+    },
+    "rested": {
+      "rank": 12444,
+      "count": 1772
+    },
+    "retain": {
+      "rank": 11924,
+      "count": 1896
+    },
+    "sadist": {
+      "rank": 18761,
+      "count": 919
+    },
+    "sphere": {
+      "rank": 11379,
+      "count": 2032
+    },
+    "spreed": {
+      "rank": 1375805,
+      "count": 1
+    },
+    "surest": {
+      "rank": 43402,
+      "count": 207
+    }
+  }
+}
