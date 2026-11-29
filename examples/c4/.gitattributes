@@ -1,3 +1,4 @@
 known_halves.py text eol=lf
 run_panel.py text eol=lf
+panel_export.py text eol=lf
 evidence/2026-11-28-p01/kev-q8-eight-halves-baseball/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
