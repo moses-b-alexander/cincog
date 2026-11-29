@@ -1,6 +1,6 @@
 # C4 rare word banks · Optional comparisons
 
-**Status: design research only.** These are separately costed candidates for a future study. The decided Missing Letters trials are recorded in commit `c1a17f0`. All numbers here come from word strings, menu positions and corpus counts. Model responses have yet to be collected for these comparisons.
+**Backlog — deferred by Rudi.** Revisit if a later study prioritizes how a rarer rival changes the native distribution. The decided Missing Letters trials are recorded in commit `c1a17f0`. All numbers here come from word strings, menu positions and corpus counts. Model responses have yet to be collected for these comparisons.
 
 ## What the rare menus change
 

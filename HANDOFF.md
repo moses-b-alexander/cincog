@@ -1,6 +1,6 @@
 # Current handoff
 
-The local `pre-0.1.1` branch brings together the 0.1.0 release and subsequent C4 research. The [proposed Missing Letters panel](docs/research/2026-11-28-missing-letters/README.md) covers three studies and 47 checkpoints. Collection awaits explicit dispatch. The [Kev pilot](docs/tasks/c4-kev-known-halves.md) has a saved offline replay. The [November 26 continuation](docs/handoffs/2026-11-26-codex-continuation.md) records the research backlog and release coordination.
+The local `pre-0.1.1` branch brings together the 0.1.0 release and subsequent C4 research. The [comprehensive run plan](docs/research/2026-11-28-missing-letters/run-plan.md) covers the [15 selected setups](docs/research/2026-11-28-missing-letters/README.md), three studies and 47 checkpoints. Collection awaits Rudi's explicit start. The [Kev pilot](docs/tasks/c4-kev-known-halves.md) has a saved offline replay. The [November 26 continuation](docs/handoffs/2026-11-26-codex-continuation.md) records the research backlog and release coordination.
 
 ## Release and earlier handoffs
 
