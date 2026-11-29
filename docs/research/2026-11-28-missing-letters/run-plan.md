@@ -2,6 +2,8 @@
 
 **Status — planned, awaiting Rudi's explicit start.** The design is the 15 selected setups at `c1a17f0`. The output will be a replayable private evidence bundle and a verified dataset for the subsequent website work. Rare-menu comparisons are on the separate research backlog. [Selected conditions and rationale](README.md) · [Ordered menus and machine-readable panel](panel.json)
 
+The [checkpoint guide and final setup review](checkpoint-guide.md) enumerate the 47 model versions, give each clue in plain language and document the fresh reviews. The [host-only schedule](checkpoint-schedule.csv) expands every checkpoint, target, clue and rule into scored rows in the planned execution order. Construct the receiver's allowed view from the frozen protocol; the CSV contains the private answer key.
+
 Rudi's machine runs the collector, all model inference, tests, analysis, replay, export and site build. Codex supplies orchestration and review, including preparing and inspecting local changes. The later Pages publication uploads the locally built static site. Count Codex reasoning and context separately from the local checkpoints' token usage.
 
 ## Run contract
