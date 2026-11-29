@@ -90,18 +90,18 @@ def resolve_play(config, play, choice):
             "defense": list(config["defense"]), "shock": z, "action": choice.as_dict()}
 
 
-def possession(session, config):
+def possession(session, config, *, prefix="C2"):
     calibration = calibration_effect = None
     if "assigned_qb" in config:
         assigned = config["assigned_qb"]
-        calibration_effect = session.perform("C2/calibration", _qb_decision(config, 1, [], assigned),
+        calibration_effect = session.perform(f"{prefix}/calibration", _qb_decision(config, 1, [], assigned),
                                              lambda choice: resolve_play(config, 1, choice))
         if calibration_effect is not None:
             calibration = calibration_effect["action"] == assigned
     plays, history = [], []
     score = None
     for play in range(1, config["horizon"] + 1):
-        outcome = session.perform(f"C2/free/{play}", _qb_decision(config, play, history),
+        outcome = session.perform(f"{prefix}/free/{play}", _qb_decision(config, play, history),
                                   lambda choice: resolve_play(config, play, choice))
         if outcome is None:
             break

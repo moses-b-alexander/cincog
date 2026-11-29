@@ -4,8 +4,8 @@ from __future__ import annotations
 import argparse
 import gzip
 import importlib
+from io import TextIOWrapper
 import json
-import math
 from pathlib import Path
 import sys
 
@@ -15,30 +15,9 @@ from .domain import settings
 from .llama_decision import LlamaCppDecision
 from .ollama_decision import OllamaDecision
 from .providers import LocalOllama, scripted
+from .records import read_json as _read_json
 
 CANDIDATES = ("scripted", "objects", "recipes")
-
-
-def _read_json(path):
-    def unique(pairs):
-        result = dict(pairs)
-        if len(result) != len(pairs):
-            raise ValueError("duplicate JSON key")
-        return result
-
-    def invalid(value):
-        raise ValueError(f"invalid JSON number {value}")
-
-    def finite(value):
-        number = float(value)
-        return number if math.isfinite(number) else invalid(value)
-
-    with (gzip.open(path, "rt", encoding="utf-8-sig") if path.suffix.lower() == ".gz"
-          else path.open(encoding="utf-8-sig")) as stream:
-        result = json.load(stream, object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
-    if not isinstance(result, dict):
-        raise ValueError("expected a JSON object")
-    return result
 
 
 def _display_options(parser):
@@ -122,7 +101,7 @@ def main(argv=None):
     parser.add_argument("--prompt-edits", choices=("auto", "off"), help="apply verified ASCII64 model prompt edits (default: auto)")
     parser.add_argument("--selection", choices=("argmax", "sample"), help="action policy for scored participants")
     parser.add_argument("--model-seed", type=int, default=61101)
-    parser.add_argument("--output", type=Path, help="write the full trace to a new file")
+    parser.add_argument("--output", type=Path, help="write the full trace to a new file (use .gz for gzip compression)")
     _display_options(parser)
     args = parser.parse_args(argv[1:] if one else argv)
     if args.output and args.output.exists():
@@ -169,14 +148,16 @@ def main(argv=None):
             record["choice_view"] = view.config()
         if args.output:
             payload = json.dumps(record, indent=2, allow_nan=False) + "\n"
-            with args.output.open("x", encoding="utf8") as stream:
-                try:
-                    stream.write(payload)
-                    stream.flush()
-                except OSError:
-                    stream.close()
-                    args.output.unlink(missing_ok=True)
-                    raise
+            raw = args.output.open("xb")
+            try:
+                with raw:
+                    target = (gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=1, mtime=0)
+                              if args.output.suffix.lower() == ".gz" else raw)
+                    with TextIOWrapper(target, encoding="utf-8") as stream:
+                        stream.write(payload)
+            except OSError:
+                args.output.unlink(missing_ok=True)
+                raise
         rows = record["decisions"]
         summary = {"candidate": candidate, "case": case, "decisions": len(rows),
                    "attempts": sum(len(r["attempts"]) for r in rows),

@@ -36,13 +36,35 @@ class ModelEdits(unittest.TestCase):
             study.save(folder / (job["id"] + ".failure.json.gz"), {"binding": {"codebook": "ascii64"}})
             failure = folder / "unavailable.json"
             study.save(failure, {"reason": "original preflight failed"})
-            args = ["study", "llm", "--out", tmp, "--model", MODEL, "--weights", "local.gguf",
-                    "--prompt-edits", "auto"]
-            with patch("sys.argv", args), patch.object(study, "server") as server:
-                with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
-                    study.main()
-                server.assert_not_called()
-            self.assertEqual(study.load(failure)["reason"], "original preflight failed")
+            original = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+            for models in (["--model", MODEL, "--weights", "local.gguf"],
+                           ["--model", MODEL],
+                           ["--model", "fresh", "--model", MODEL]):
+                args = ["study", "llm", "--out", tmp, *models, "--prompt-edits", "auto"]
+                with self.subTest(models=models), patch("sys.argv", args), patch.object(study, "server") as server:
+                    with patch.object(study, "model_file", side_effect=FileNotFoundError("weights moved")) as lookup:
+                        error = StringIO()
+                        with self.assertRaises(SystemExit), redirect_stderr(error):
+                            study.main()
+                        self.assertIn("new output directory", error.getvalue())
+                        lookup.assert_not_called()
+                    server.assert_not_called()
+                self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, original)
+                self.assertFalse((out / "fresh").exists())
+
+    def test_study_resumes_with_recorded_controls(self):
+        from studies import c4_durability as study
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.assertEqual(study.resume_options(folder, None), {"prompt_edits": "off"})
+            self.assertEqual(study.resume_options(folder, "auto"), {"prompt_edits": "auto"})
+            study.save(folder / "r1-w1-prefix.json.gz",
+                       {"binding": {"prompt_policy": model_prompts.POLICY_V1, "join_separator": True}})
+            expected = {"prompt_edits": model_prompts.POLICY_V1, "canonical_echo": False, "join_separator": True}
+            self.assertEqual(study.resume_options(folder, None), expected)
+            self.assertEqual(study.resume_options(folder, "auto"), expected)
+            with self.assertRaises(ValueError):
+                study.resume_options(folder, "off")
 
     def test_exact_model_template_and_terminal_cue(self):
         original = runtime(model_prompts.ERNIE_ORIGINAL_TEMPLATE)

@@ -80,7 +80,9 @@ def plan(out):
 
 
 def model_dir(out, model):
-    if any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:/" for ch in model):
+    parts = model.replace(":", "/").split("/")
+    if (any(not part.strip(".") for part in parts)
+            or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.:/" for ch in model)):
         raise ValueError("invalid model tag")
     return out / model.replace(":", "_").replace("/", "_")
 
@@ -207,6 +209,23 @@ def run_cells(out, model, factory, binding=None):
             print(f"{model}: {n}/27", flush=True)
 
 
+def resume_options(folder, requested):
+    accepted = next((path for path in sorted(folder.glob("r*.json.gz"))
+                     if not path.name.endswith(".failure.json.gz")), None)
+    prior = accepted or next(folder.glob("*.failure.json.gz"), None)
+    if prior is None:
+        return {"prompt_edits": requested or "off"}
+
+    saved = load(prior)["binding"]
+    policy = saved.get("prompt_policy", "off")
+    if requested is not None and (POLICY_V1 if requested == "auto" else requested) != policy:
+        raise ValueError(f"select a new output directory to change the prompt policy for {folder.name}")
+    options = {"prompt_edits": policy}
+    if accepted:
+        options.update({key: saved.get(key, False) for key in ("canonical_echo", "join_separator")})
+    return options
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("route", choices=["native", "llm"])
@@ -223,6 +242,13 @@ def main():
     if args.prompt_edits and args.route != "llm":
         parser.error("--prompt-edits requires the llm route")
     out = args.out.resolve()
+    # An incompatible resume must leave every requested model's evidence intact.
+    options = {}
+    if args.route == "llm":
+        try:
+            options = {model: resume_options(model_dir(out, model), args.prompt_edits) for model in models}
+        except (ValueError, OSError, EOFError, KeyError, TypeError) as exc:
+            parser.error(str(exc))
     plan(out)
     failures = []
     for model in models:
@@ -238,23 +264,9 @@ def main():
                     subprocess.run(["ollama", "stop", runtime], capture_output=True, timeout=60)
             else:
                 weights = args.weights or model_file(model)
-                previous = next((p for p in sorted(folder.glob("r*.json.gz"))
-                                 if not p.name.endswith(".failure.json.gz")), None)
-                # Resume under the original readout convention, even if defaults evolved.
-                options = {"prompt_edits": args.prompt_edits or "off"}
-                prior_receipt = previous or next(folder.glob("*.failure.json.gz"), None)
-                if prior_receipt:
-                    saved = load(prior_receipt)["binding"]
-                    if previous:
-                        options.update({key: saved.get(key, False) for key in ("canonical_echo", "join_separator")})
-                    policy = saved.get("prompt_policy", "off")
-                    requested = POLICY_V1 if args.prompt_edits == "auto" else args.prompt_edits
-                    if requested is not None and requested != policy:
-                        parser.error("select a new output directory to change an existing prompt policy")
-                    options["prompt_edits"] = policy
                 with server(model, folder, weights, args.runner, args.runner_arg) as port:
                     run_cells(out, model, lambda seed: LlamaCppDecision(model, port=port, selection="sample",
-                                                                         seed=seed, codebook="ascii64", **options))
+                                                                         seed=seed, codebook="ascii64", **options[model]))
         except (RuntimeError, ValueError, OSError, TimeoutError) as exc:
             print(f"{model}: FAILED {exc}", flush=True)
             save(folder / "unavailable.json", {"reason": str(exc)})

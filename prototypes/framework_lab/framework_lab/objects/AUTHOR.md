@@ -31,7 +31,10 @@ these outcomes. Only the experiment applies effects and computes measurements.
 `trace(result)` returns a detached snapshot with the raw attempts and actions.
 
 The two comparison cases use `run("C2" or "C4", provider, config)`. Custom
-experiments call their own functions directly and require no central registration.
+experiments can call their own functions directly. To run them by name and
+persist a resolved plan, expose a trusted `studies.<name>` module and a local
+JSON registry entry. The repository's `docs/registered-studies.md` gives the
+author protocol and an independently installable example.
 This synchronous API supports named actions with a flat record of finite scalar
 arguments. Branch cloning, agent memory, streaming and persistence are the
 author's responsibility. JSON Schema treats integral decimal numbers as integers,
@@ -136,7 +139,7 @@ Save the role's public information and legal tools in a JSON file. Both scored p
 
 Each function declares a closed object of required finite string, integer or boolean arguments. A tool may take no arguments. Use distinct forms of the same tool for correlated choices. Function and argument descriptions are optional and reach the participant. The author supplies only the role-visible observation, objective and instruction. In Python the same adapters accept any supported `Decision` through `Session.ask`, including decisions constructed during play.
 
-Save the [three-strategy B example](../../examples/elision-choice.json) as `elision-choice.json`, or supply your own spec. The example asks B for one elision choice. To measure its consequences, a study must apply the strategy to the word, deliver the resulting clue and obtain C's response.
+Save the [three-strategy B example](elision-choice.json) as `elision-choice.json`, or supply your own spec. The example asks B for one elision choice. To measure its consequences, a study must apply the strategy to the word, deliver the resulting clue and obtain C's response.
 
 ```console
 cincog-lab score elision-choice.json --ollama-s1 kev:0.8b-q8_0 --show "show me the top 10 choices" --output kev.json

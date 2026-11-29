@@ -1,0 +1,4 @@
+# Historical regression inputs remain available to Git checkouts.
+examples/json_agents/evidence/records.zip export-ignore
+prototypes/framework_lab/evidence/agent-authored-pilots.zip export-ignore
+prototypes/framework_lab/evidence/local-smoke.zip export-ignore

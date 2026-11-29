@@ -8,7 +8,7 @@ The 0.1 candidate is B's Python object API with the C2 and C4 workflows. For fin
 
 ## What a researcher should be able to do in 0.1
 
-From a fresh installation, run `python -m studies.c2` or `python -m studies.c4`. Inspect the resolved experiment before spending compute. Register a new `studies.<name>` through the same public interface, run a control and an alternate, and reconstruct a result using the configuration and evidence from that run. These are acceptance criteria for the scheduled work on November 24. The current guide describes the entry points available today.
+From a fresh installation, run `python -m studies.c2` or `python -m studies.c4`. Inspect the resolved experiment before spending compute. Register a new `studies.<name>` through the same public interface, run a control and an alternate, and reconstruct a result using the configuration and evidence from that run. The [registered study guide](registered-studies.md) describes these entry points.
 
 | In the editable study configuration | In the saved run |
 |---|---|
@@ -21,7 +21,7 @@ The registry should feel like a W&B run configuration: the researcher can inspec
 
 ## Review questions
 
-Today's limited review concerns the S1 adapter boundary. Tomorrow's wider review includes fresh social-science users and fresh software engineers. Ask researchers from survey research, behavioral psychology and experimental economics to specify an estimand, author or vary a study, and reproduce one displayed result. Ask engineers to check installation, the registry and public API, provider substitution, record compatibility and whether experiments can extend the package without modifying its core.
+The November 24 release review and targeted authoring review tested these questions with independent simulated researchers and software engineers. They authored an external study, changed its intervention, reconstructed paired outcomes from raw forecasts and tested whether a hidden outcome could leak despite successful replay. The [release report](tasks/038-registered-studies-release.md) records the fixed defects and what each committee could establish. A usability study with human researchers remains open.
 
 Have each reviewer report independently before mixing groups. Draw mixed small committees with a recorded seed, exchange specific implementation and research challenges, and retest disputed claims. The top-level reviewer should report which findings changed the code or the interpretation, where groups disagreed, and what remains open. Human recruitment and synthetic agent review are different sources of evidence.
 

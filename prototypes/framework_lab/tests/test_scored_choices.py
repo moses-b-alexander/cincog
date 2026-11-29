@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from framework_lab.__main__ import main, replay_choice_record
 from framework_lab.choices import ChoiceView, action_catalog, choice_reports
@@ -268,6 +269,23 @@ class NativeScoring(unittest.TestCase):
             self.assertEqual(shown, record["result"]["action"])
             self.assertEqual(shown["args"], {"x": 1, "y": 4})
 
+    def test_score_output_round_trips_and_legacy_filenames_still_replay(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            spec = Path(tmp, "spec.json")
+            spec.write_text(json.dumps(SPEC), encoding="utf-8")
+            provider = LlamaCppDecision("test", transport=Server())
+            record = Path(tmp, "receipt.JSON.GZ")
+            with patch("framework_lab.__main__.LlamaCppDecision", return_value=provider):
+                self.assertEqual(main(["score", str(spec), "--llama-model", "test", "--output", str(record)]), 0)
+            plain = gzip.decompress(record.read_bytes())
+            self.assertEqual(main(["replay", str(record)]), 0)
+            self.assertEqual(main(["show", str(record), "--top-k", "1"]), 0)
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                main(["score", str(spec), "--llama-model", "test", "--output", str(record)])
+            self.assertEqual(gzip.decompress(record.read_bytes()), plain)
+            record.write_bytes(plain)
+            self.assertEqual(main(["replay", str(record)]), 0)
+
     def test_offline_cli_detects_tampering_before_display(self):
         record = execute(Server())
         with TemporaryDirectory() as tmp:
@@ -288,6 +306,14 @@ class NativeScoring(unittest.TestCase):
 
 
 class ToolSpecs(unittest.TestCase):
+    def test_model_tag_names_a_folder_within_the_study(self):
+        from studies.c4_durability import model_dir
+        out = Path("study")
+        self.assertEqual(model_dir(out, "org/model.3:q4"), out / "org_model.3_q4")
+        for tag in ("", ".", "..", "org/../model", "org/model:.."):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                model_dir(out, tag)
+
     def test_resume_checks_later_existing_assignments_before_scoring(self):
         from studies.c4_durability import model_dir, plan, run_cells, save
         with TemporaryDirectory() as tmp:

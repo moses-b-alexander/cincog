@@ -1,6 +1,15 @@
 # Cincog — Communication IN Coordinated Games
 
-On this branch, start with the [JSON action prototype](examples/json_agents/README.md) for C4 and fixed-personnel C2, or read its [verification boundaries and experimental results](docs/tasks/029-json-agent-contracts.md).
+**Cincog 0.1** runs researcher-authored coordination experiments from a local JSON registry. Install the `cincog_framework_lab` wheel from the [repository release](https://github.com/moses-b-alexander/cincog/releases/tag/v0.1.0), or run `python -m pip install ./prototypes/framework_lab` from a checkout. Preview the actual settings before inference, run the study and reproduce a result offline.
+
+```console
+python -m studies.c4 preview
+python -m studies.c4 run --output words.json
+python -m studies.c4 replay words.json
+python -m studies.c2
+```
+
+See the [registry and author guide](docs/registered-studies.md) and the [independently installable peer-forecast experiment](examples/registered-forecast). Both built-in studies default to deterministic fixtures. The root `cincog` project and the [earlier JSON prototype](examples/json_agents/README.md) retain their historical entry points.
 
 A headless Python framework for specifying, recording, and comparing multi-agent coordination experiments with user-defined success criteria.
 
