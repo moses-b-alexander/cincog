@@ -1,6 +1,6 @@
 # Comprehensive Missing Letters run
 
-**Status — planned, awaiting Rudi's explicit start.** The design is the 15 selected setups at `c1a17f0`. The output will be a replayable private evidence bundle and a verified dataset for the subsequent website work. Rare-menu comparisons are on the separate research backlog. [Selected conditions and rationale](README.md) · [Ordered menus and machine-readable panel](panel.json)
+**Completed November 29, 2026.** All 1,739 scheduled scores were admitted from 1,551 native replies. This document preserves the plan recorded before collection. The execution report records the two-retry authorization, the cold-load procedure actually used, the results and the independent replay. Rare-menu comparisons remain on the separate research backlog. [Execution report](2026-11-29-results.md) · [Selected conditions and rationale](README.md) · [Ordered menus and machine-readable panel](panel.json)
 
 The [checkpoint guide and final setup review](checkpoint-guide.md) enumerate the 47 model versions, give each clue in plain language and document the fresh reviews. The [host-only schedule](checkpoint-schedule.csv) expands every checkpoint, target, clue and rule into scored rows in the planned execution order. Construct the receiver's allowed view from the frozen protocol; the CSV contains the private answer key.
 
