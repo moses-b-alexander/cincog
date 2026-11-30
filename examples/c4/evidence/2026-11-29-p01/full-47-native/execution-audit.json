@@ -1,8 +1,9 @@
 {
   "run": "full-47-native",
-  "started_utc": "2026-11-29T05:13:29.543902+00:00",
-  "finished_utc": "2026-11-29T05:53:48.138880+00:00",
-  "collection_wall_seconds": 2418.594978,
+  "started_utc": "2026-11-30T00:47:00.085015+00:00",
+  "finished_utc": "2026-11-30T01:34:10.300873+00:00",
+  "collection_wall_seconds": 2830.215858,
+  "summed_issue_receipt_seconds": 2652.109243,
   "native_http_statuses": {
     "200": 1551
   },
@@ -32,122 +33,11 @@
   "max_observed_model_host_bytes": 14508590365,
   "max_host_serving_tag": "cincog-wood-733585a9ebb620:ctx4k-b512",
   "block_count": 141,
+  "verified_empty_entries": 141,
   "verified_empty_post_release": 141,
-  "separate_startup": {
-    "status": "abandoned before any native decision",
-    "superseded_by": "full-47-native",
-    "reason": "Local decision-only models rejected empty /api/generate with a positive keep_alive. HTTP 400: does not support generate.",
-    "observed_load_only_http_400": 17,
-    "models_with_control_attempts": 6,
-    "completed_blocked_host_rows": 80,
-    "scored_requests": 0,
-    "operational_recovery": "Use the first scheduled /v1/systemone request from an empty service to load the exact prior qualified binding. Poll /api/ps while cold and validate the observed exclusive allocation before admitting any result. No extra scored question or control was added.",
-    "source_events": "events.jsonl",
-    "manifest": "manifest.json",
-    "scored_ledger": "../full-47-native/rows",
-    "load_receipts": [
-      {
-        "path": "blocks/1-01/load-1.json",
-        "status": 400,
-        "error": "\"cincog-wood-6c30098bd5e862:ctx4k-b512\" does not support generate",
-        "sha256": "ce6877537048768c11d4459206c5ecf883a7d791d4b0a0fe0adcb6ec41178d3a"
-      },
-      {
-        "path": "blocks/1-01/load-2.json",
-        "status": 400,
-        "error": "\"cincog-wood-6c30098bd5e862:ctx4k-b512\" does not support generate",
-        "sha256": "ce6877537048768c11d4459206c5ecf883a7d791d4b0a0fe0adcb6ec41178d3a"
-      },
-      {
-        "path": "blocks/1-01/load-3.json",
-        "status": 400,
-        "error": "\"cincog-wood-6c30098bd5e862:ctx4k-b512\" does not support generate",
-        "sha256": "ce6877537048768c11d4459206c5ecf883a7d791d4b0a0fe0adcb6ec41178d3a"
-      },
-      {
-        "path": "blocks/1-02/load-1.json",
-        "status": 400,
-        "error": "\"cincog-wood-0464c0a4fba5c4:ctx4k-b512\" does not support generate",
-        "sha256": "71629da6b4c6b66337e966210c35db0ddd9295ef337af30b9dc96207804a45ef"
-      },
-      {
-        "path": "blocks/1-02/load-2.json",
-        "status": 400,
-        "error": "\"cincog-wood-0464c0a4fba5c4:ctx4k-b512\" does not support generate",
-        "sha256": "71629da6b4c6b66337e966210c35db0ddd9295ef337af30b9dc96207804a45ef"
-      },
-      {
-        "path": "blocks/1-02/load-3.json",
-        "status": 400,
-        "error": "\"cincog-wood-0464c0a4fba5c4:ctx4k-b512\" does not support generate",
-        "sha256": "71629da6b4c6b66337e966210c35db0ddd9295ef337af30b9dc96207804a45ef"
-      },
-      {
-        "path": "blocks/1-03/load-1.json",
-        "status": 400,
-        "error": "\"cincog-wood-6482ce8512bd34:ctx4k-b512\" does not support generate",
-        "sha256": "ca8bf82d79b181c11c8ed6c51d6e16b5289975a8c4e44e526b17cae29a953c4a"
-      },
-      {
-        "path": "blocks/1-03/load-2.json",
-        "status": 400,
-        "error": "\"cincog-wood-6482ce8512bd34:ctx4k-b512\" does not support generate",
-        "sha256": "ca8bf82d79b181c11c8ed6c51d6e16b5289975a8c4e44e526b17cae29a953c4a"
-      },
-      {
-        "path": "blocks/1-03/load-3.json",
-        "status": 400,
-        "error": "\"cincog-wood-6482ce8512bd34:ctx4k-b512\" does not support generate",
-        "sha256": "ca8bf82d79b181c11c8ed6c51d6e16b5289975a8c4e44e526b17cae29a953c4a"
-      },
-      {
-        "path": "blocks/1-04/load-1.json",
-        "status": 400,
-        "error": "\"cincog-wood-c5a020590c72be:ctx4k-b512\" does not support generate",
-        "sha256": "8e6c48d17b6a56e8ab793b483d7869a4c0c704b3c258f2755000b74ae2ef6323"
-      },
-      {
-        "path": "blocks/1-04/load-2.json",
-        "status": 400,
-        "error": "\"cincog-wood-c5a020590c72be:ctx4k-b512\" does not support generate",
-        "sha256": "8e6c48d17b6a56e8ab793b483d7869a4c0c704b3c258f2755000b74ae2ef6323"
-      },
-      {
-        "path": "blocks/1-04/load-3.json",
-        "status": 400,
-        "error": "\"cincog-wood-c5a020590c72be:ctx4k-b512\" does not support generate",
-        "sha256": "8e6c48d17b6a56e8ab793b483d7869a4c0c704b3c258f2755000b74ae2ef6323"
-      },
-      {
-        "path": "blocks/1-05/load-1.json",
-        "status": 400,
-        "error": "\"cincog-wood-73e026ff389b28:ctx4k-b512\" does not support generate",
-        "sha256": "58f75540794b603ced9c495982ce106f94c3f257ddafcf32fe6ff975e7f7584b"
-      },
-      {
-        "path": "blocks/1-05/load-2.json",
-        "status": 400,
-        "error": "\"cincog-wood-73e026ff389b28:ctx4k-b512\" does not support generate",
-        "sha256": "58f75540794b603ced9c495982ce106f94c3f257ddafcf32fe6ff975e7f7584b"
-      },
-      {
-        "path": "blocks/1-05/load-3.json",
-        "status": 400,
-        "error": "\"cincog-wood-73e026ff389b28:ctx4k-b512\" does not support generate",
-        "sha256": "58f75540794b603ced9c495982ce106f94c3f257ddafcf32fe6ff975e7f7584b"
-      },
-      {
-        "path": "blocks/1-06/load-1.json",
-        "status": 400,
-        "error": "\"d1-omni:600m-bf16\" does not support generate",
-        "sha256": "37b64f3b49da2ba321de6442124dcf9d44e49a9fa89c10b3fd63e09c0a3489fe"
-      },
-      {
-        "path": "blocks/1-06/load-2.json",
-        "status": 400,
-        "error": "\"d1-omni:600m-bf16\" does not support generate",
-        "sha256": "37b64f3b49da2ba321de6442124dcf9d44e49a9fa89c10b3fd63e09c0a3489fe"
-      }
-    ]
+  "separate_startup": null,
+  "native_pre_request_residency": {
+    "cold": 141,
+    "warm": 1410
   }
 }

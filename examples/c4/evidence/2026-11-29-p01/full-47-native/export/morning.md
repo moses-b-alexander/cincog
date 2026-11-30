@@ -25,8 +25,6 @@ Six-letter mass differences use the same disclosed-compatible set in each arm. E
 0 unresolved source entries are listed in `redo.json`. 0 earlier attempts preceded a later admission. 0 attempts had an ambiguous transport outcome.
 141 blocks recorded an empty post-release snapshot. The sampled residency checks do not measure continuous memory use.
 
-The earlier `full-47` startup recorded 80 blocked rows and 0 native requests. Its positive-duration load operation was rejected. The table denominators above come solely from the scored execution.
-
 ## Matched target readouts
 
 - DISTRESS, odd minus first on the same two candidates. Mean -0.3339 across 47 checkpoints.

@@ -1,5 +1,7 @@
 # Current handoff
 
+**November 29 model-store migration.** The default Missing Letters evidence now comes from the complete fresh D: run. All 1,551 native replies matched the C: baseline byte-for-byte. The strict `results.json` comparison failed because Ollama displayed equivalent settings in a different order for eight checkpoints, changing only the `view_key` in 296 rows. The D: offline replay reproduced all six files. [Comparison, baseline and new evidence](examples/c4/evidence/2026-11-29-p01/full-47-native/verification/README.md)
+
 The local `pre-0.1.1` branch brings together the 0.1.0 release and subsequent C4 research. On November 29 all three Missing Letters studies completed across 47 native checkpoints. All 1,739 scheduled scores were admitted on 1,551 first-attempt replies. The redo queue is empty. Start with the [execution report and evidence](docs/research/2026-11-28-missing-letters/2026-11-29-results.md). The [frozen plan](docs/research/2026-11-28-missing-letters/run-plan.md) and [selected setups](docs/research/2026-11-28-missing-letters/README.md) explain the design. The [Kev pilot](docs/tasks/c4-kev-known-halves.md) has a separate offline replay. The [November 26 continuation](docs/handoffs/2026-11-26-codex-continuation.md) records the research backlog and release coordination.
 
 ## Release and earlier handoffs

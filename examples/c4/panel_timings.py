@@ -10,7 +10,10 @@ from pathlib import Path
 from statistics import median
 from zipfile import ZipFile
 
-RECORDS_SHA256 = "aabb94a99dbd3f8f37a682f1dd4337b5ff714ff91868de9fdbad7c8806a9b47d"
+VERIFIED_RECORDS_SHA256 = {
+    "aabb94a99dbd3f8f37a682f1dd4337b5ff714ff91868de9fdbad7c8806a9b47d",  # Original C: collection
+    "cbcec57239242f0e8f064cc722a284204ce68ae33f287bceef6665abf1f49049",  # D: collection
+}
 MICROSECOND = timedelta(microseconds=1)
 STUDIES = ("Six-letter deletion", "Eight-letter halves", "Eight-letter alternating")
 
@@ -77,11 +80,16 @@ def read_windows(archive):
 
 
 def build(archive, output, audit=None):
-    if sha256(archive.read_bytes()).hexdigest() != RECORDS_SHA256:
-        raise ValueError("The supplied ZIP differs from the completed p01 evidence archive")
+    archive_sha256 = sha256(archive.read_bytes()).hexdigest()
+    if archive_sha256 not in VERIFIED_RECORDS_SHA256:
+        raise ValueError("The supplied ZIP differs from the verified p01 evidence archives")
     with ZipFile(archive) as z:
         records, sources = read_windows(z)
         manifest = json.loads(z.read("manifest.json"))
+        earlier_startup = json.loads(z.read("startup-context.json")) if "startup-context.json" in z.namelist() else {}
+    failed_preloads = sum(n for status, n in earlier_startup.get("load_http_status_counts", {}).items()
+                          if not status.startswith("2"))
+    preload_note = f" The {failed_preloads} failed load-only operations belong to the earlier startup." if failed_preloads else ""
     counts = Counter(r["source_row"] for r in records)
     if max(counts.values()) != 2:
         raise ValueError("Unexpected reuse multiplicity")
@@ -140,7 +148,7 @@ def build(archive, output, audit=None):
               "the local HTTP request returned. For cold calls this includes loading, joining the residency observer "
               "and writing its observations. The backend supplied token counts and a choice distribution; it supplied "
               "no inference-only or model-load duration. The measured windows exclude subsequent validation, row writes "
-              "and checkpoint release. The 17 failed load-only operations belong to the earlier startup.", "",
+              "and checkpoint release." + preload_note, "",
               "A linked score adds zero new request seconds. The condition CSV gives the source interval and receipt path "
               "for each of the 188 links. For an alternative accounting of shared work, the equal-share column divides "
               "a source interval equally across the rows it scored. Both ways of allocating time sum to the same total. "
@@ -172,7 +180,7 @@ def build(archive, output, audit=None):
             raise ValueError("Unexpected cold/warm split for "+tag)
         lines.append(f"| `{tag}` | {seconds(median(cold),3)} | {seconds(median(warm),3)} | "
                      f"{seconds(sum(cold)+sum(warm),3)} |")
-    lines += ["", f"Source SHA-256 of `records.zip` is `{RECORDS_SHA256}`."]
+    lines += ["", f"Source SHA-256 of `records.zip` is `{archive_sha256}`."]
     (output/"timings.md").write_bytes(("\n".join(lines)+"\n").encode("utf-8"))
 
 
