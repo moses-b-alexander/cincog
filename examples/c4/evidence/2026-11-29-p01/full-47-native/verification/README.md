@@ -1,6 +1,6 @@
 # November 29 model-store migration test
 
-**Cross-run byte comparison — FAIL.** The complete C: and D: `results.json` files differ. **Independent D: replay — PASS.** With sockets blocked, a fresh extraction of the D: archive verified 11,905 members and reproduced all six D: export files byte-for-byte, including the archive itself. [C: results](../../full-47-native_old_c_src/export/results.json) · [D: results](../export/results.json) · [Replay transcript](replay.txt)
+**Cross-run byte comparison — FAIL.** The complete C: and D: `results.json` files differ. **Independent D: replay — PASS.** With sockets blocked, a fresh extraction of the D: archive verified 11,905 members and reproduced all six D: export files byte-for-byte, including the archive itself. [C: results](https://github.com/moses-b-alexander/cincog-experiments/blob/fc778ee3cafd472f9cabb3a5fd1e5e4b7601c8eb/site/suite/results.json) · [D: results](../export/results.json) · [Replay transcript](replay.txt)
 
 | Untouched file | Bytes | SHA-256 |
 |---|---:|---|
@@ -39,7 +39,7 @@ The operational comparison flags 24 strict settings differences, 296 logical key
 
 ## Evidence locations and reproduction
 
-The original raw run, its preliminary preload incident and its publication bundle are preserved under `runs/c4/2026-11-29-p01_old_c_src/`. The original portable evidence is in the [sibling C: archive](../../full-47-native_old_c_src/). Content fingerprints taken before renaming matched all 12,257 raw files and recorded links and all 11 portable files afterward. The fresh raw evidence is under `runs/c4/2026-11-29-p01/full-47-native/`. The [default export directory](../export/) holds the D: results and their own receipts. [Original-evidence preservation check](preserved-c-evidence.json)
+After verification, the original C: raw and portable working directories were removed. Private commit `29efe39` preserves the 11 portable files. The [original public export](https://github.com/moses-b-alexander/cincog-experiments/tree/fc778ee3cafd472f9cabb3a5fd1e5e4b7601c8eb/site/suite) contains the same six C: artifacts. The preservation check below records the comparison before removal. The fresh raw evidence is under `runs/c4/2026-11-29-p01/full-47-native/`. The [default export directory](../export/) holds the D: results and their own receipts. [Original-evidence preservation check](preserved-c-evidence.json)
 
 The local collector ran with `WANDB_MODE=offline`, `WANDB_CONSOLE=off` and `WANDB_DISABLE_CODE=true`. The collection and export used the original entry points.
 
@@ -48,9 +48,11 @@ python -B -u examples/c4/run_panel.py runs/c4/2026-11-29-p01/full-47-native
 python -I -B examples/c4/panel_export.py runs/c4/2026-11-29-p01/full-47-native runs/c4/2026-11-29-p01/full-47-native/export --final
 ```
 
-The following checks run offline from this verification directory. Use a fresh output directory for the comparison.
+To replay the active run or recompute the comparison, start in this verification directory. Extract the original C: export from local Git into a fresh directory.
 
 ```powershell
 python -I -B verify_download.py ../export
-python -I -B compare_runs.py ../../full-47-native_old_c_src/export ../export ./new-comparison
+git archive --format=zip --output=baseline-export.zip 29efe39:examples/c4/evidence/2026-11-29-p01/full-47-native_old_c_src/export
+Expand-Archive -LiteralPath baseline-export.zip -DestinationPath baseline-export
+python -I -B compare_runs.py ./baseline-export ../export ./new-comparison
 ```
