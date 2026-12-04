@@ -8,6 +8,7 @@ from uuid import uuid4
 from .core import AfterPhase, BeforePhase, Decision, ExperimentSpec, canonical
 from .evaluation import validate_scores
 from .events import EventLog
+from .actions import check_json, validate_actions
 
 
 class PhaseWorld:
@@ -34,7 +35,10 @@ class PhaseWorld:
 
     def initial_input(self, actor):
         self._check_actor(actor)
-        return {"role": actor, "allowed_phases": [p.name for p in self.spec.phases if actor in p.participants]}
+        return {"role": actor, "allowed_phases": [p.name for p in self.spec.phases if actor in p.participants],
+                **({"action_contracts": [s.to_dict() for s in self.spec.action_specs if actor in s.actors],
+                    "action_generation": {s.kind: s.generation_guarantees() for s in self.spec.action_specs if actor in s.actors}}
+                   if self.spec.action_specs is not None else {})}
 
     def observe(self, actor):
         self._check_actor(actor)
@@ -73,6 +77,10 @@ class PhaseWorld:
     def apply_action(self, actor, action):
         """Case hook: apply a validated action without advancing the clock."""
         raise NotImplementedError("Case must implement action effects")
+
+    def validate_action_rule(self, rule, actor, action):
+        """Case-owned rules: return None on success, raise on rejection."""
+        raise ValueError(f"Case does not implement action legality rule {rule.id!r} version {rule.version!r}")
 
     def resolve_phase(self):
         """Case hook for a phase with no policy participants."""
@@ -132,6 +140,16 @@ class PhaseWorld:
             raise ValueError(f"{actor} cannot decide during phase {self.phase}")
         if not isinstance(decision, Decision):
             raise TypeError("Policies must return Decision with separate actions and communications")
+        # Each hook sees its own copy of the original submitted values.
+        decision = copy.deepcopy(decision)
+        check_json(decision.to_dict(), "decision")
+        validate_actions(decision.actions, self.spec.action_specs, actor=actor, phase=self.phase)
+        if self.spec.action_specs is not None:
+            registry = {s.kind: s for s in self.spec.action_specs}
+            for action in decision.actions:
+                for rule in registry[action.kind].legality_rules:
+                    if self.validate_action_rule(rule, actor, copy.deepcopy(action)) is not None:
+                        raise ValueError("Legality validators must return None on success or raise on rejection")
         canonical(decision.to_dict())
         channels = {c.name: c for c in self.spec.channels}
         for message in decision.communications:
@@ -140,12 +158,15 @@ class PhaseWorld:
                 raise ValueError(f"Actor {actor!r} cannot send on channel {message.channel!r}")
             if not isinstance(message.content, str) or len(message.content) > channel.max_length:
                 raise ValueError(f"Channel {channel.name!r} requires text of at most {channel.max_length} Unicode codepoints")
-        self.validate_decision(actor, decision)
+        if self.validate_decision(actor, copy.deepcopy(decision)) is not None:
+            raise ValueError("Decision validators must return None on success or raise on rejection")
 
     def apply_batch(self, decisions, decision_ids=None):
         expected = self.spec.participants[self.phase]
         if self.complete or set(decisions) != set(expected) or not expected:
             raise ValueError(f"Phase {self.phase} requires exactly {expected}")
+        # Snapshot all submitted values before any validator or reducer runs.
+        decisions = copy.deepcopy(decisions)
         candidate = copy.deepcopy(self)
         candidate.prepare_phase()
         for actor, decision in decisions.items():
@@ -157,7 +178,9 @@ class PhaseWorld:
             candidate.history[actor].append(decision.to_dict())
             for action in decision.actions:
                 candidate.apply_action(actor, action)
-                candidate.emit("ActionApplied", actor=actor, decision_id=parent, action=action.kind, payload=action.payload)
+                contract = next((s for s in candidate.spec.action_specs or () if s.kind == action.kind), None)
+                candidate.emit("ActionApplied", actor=actor, decision_id=parent, action=action.kind, payload=action.payload,
+                               **({"contract": {"kind": contract.kind, "version": contract.version}} if contract else {}))
             for message in decision.communications:
                 channel = channels[message.channel]
                 source = candidate.emit("CommunicationEmitted", actor=actor, decision_id=parent,
@@ -207,6 +230,10 @@ class PhaseWorld:
         """Restore data into a caller-supplied case; never deserialize executable code."""
         if "spec" in data or "rules" in data:
             raise ValueError("Snapshot cannot replace the experiment definition")
+        # Data may update case state, but cannot shadow class methods or create
+        # new validator/registry attributes. The trusted spec owns contracts.
+        if set(data) != set(self.snapshot()):
+            raise ValueError("Snapshot fields do not match this case's state")
         if (data["phase"] not in self.spec.phase_names or type(data["cycle"]) is not int
                 or data["cycle"] < 1 or (self.spec.cycles is not None and data["cycle"] > self.spec.cycles)):
             raise ValueError("Invalid checkpoint phase/cycle cursor")

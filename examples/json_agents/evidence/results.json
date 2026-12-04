@@ -1,0 +1,222 @@
+{
+  "tested": "14f3f1d9aaa7fa5fe195d1341b10c37a7394167e",
+  "archives": {
+    "records.zip": "25b9792154b566a517c5363a8375804396a8a46a416b9594c2c776231cdc903f",
+    "proof.json": "54c8e776326468366447fcaec8d4b89968ea2a4df9bab7c7121da4035442cc24"
+  },
+  "review_pair_seed": 474807125,
+  "groups": [
+    [
+      "Quinn",
+      "Marin"
+    ],
+    [
+      "Jade",
+      "Sol"
+    ]
+  ],
+  "batches": {
+    "trials": {
+      "tested": "c117bb7",
+      "by_model": {
+        "qwen3:8b": {
+          "accepted": 49,
+          "decisions": 50,
+          "first_valid": 47,
+          "calls": 53,
+          "free_do_nothing": 17,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 4,
+          "free_move_person": 2,
+          "exhausted": 1
+        },
+        "llama3.2:3b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 49,
+          "calls": 51,
+          "free_do_nothing": 19,
+          "C4_assigned": 5,
+          "C2_assigned": 4,
+          "complete_episodes": 5,
+          "free_move_person": 1
+        },
+        "phi4-mini:3.8b": {
+          "accepted": 43,
+          "decisions": 46,
+          "first_valid": 41,
+          "calls": 51,
+          "free_move_person": 13,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 2,
+          "exhausted": 3
+        },
+        "qwen2.5:3b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_do_nothing": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        },
+        "granite3.3:2b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 45,
+          "calls": 55,
+          "free_do_nothing": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        }
+      }
+    },
+    "qualified": {
+      "tested": "f57e50e",
+      "by_model": {
+        "qwen3:8b": {
+          "accepted": 30,
+          "decisions": 35,
+          "first_valid": 30,
+          "calls": 40,
+          "exhausted": 5,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 0
+        },
+        "llama3.2:3b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 48,
+          "calls": 52,
+          "free_do_nothing": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 3,
+          "complete_episodes": 5
+        },
+        "phi4-mini:3.8b": {
+          "accepted": 39,
+          "decisions": 43,
+          "first_valid": 37,
+          "calls": 49,
+          "free_move_person": 9,
+          "exhausted": 4,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 1
+        },
+        "qwen2.5:3b": {
+          "accepted": 36,
+          "decisions": 40,
+          "first_valid": 34,
+          "calls": 46,
+          "free_move_person": 6,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 1,
+          "exhausted": 4
+        },
+        "granite3.3:2b": {
+          "accepted": 38,
+          "decisions": 42,
+          "first_valid": 37,
+          "calls": 47,
+          "free_do_nothing": 6,
+          "free_move_person": 2,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 1,
+          "exhausted": 4
+        }
+      }
+    },
+    "final": {
+      "tested": "14f3f1d9aaa7fa5fe195d1341b10c37a7394167e",
+      "by_model": {
+        "qwen3:8b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_move_person": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        },
+        "llama3.2:3b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_move_person": 8,
+          "free_do_nothing": 12,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        },
+        "phi4-mini:3.8b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_move_person": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        },
+        "qwen2.5:3b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_move_person": 20,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        },
+        "granite3.3:2b": {
+          "accepted": 50,
+          "decisions": 50,
+          "first_valid": 50,
+          "calls": 50,
+          "free_do_nothing": 4,
+          "free_move_person": 16,
+          "C4_assigned": 5,
+          "C2_assigned": 5,
+          "complete_episodes": 5
+        }
+      }
+    }
+  },
+  "record_sha256": {
+    "m1-t1.json": "0ccda0c0cbf65e5e62cd25b54d9fbcca1be4eb8493181bc65d6c92aba4756801",
+    "m1-t2.json": "c67b09e312ba5671b460c2335c8e91ab4b51ceceb590b954ab431dc2d1c42c4d",
+    "m1-t3.json": "629f3280c69b627a9e8b91fff7f91799b7d388dab46a77f0b6e9268e68cc7622",
+    "m1-t4.json": "5cc73c256b772aa49006f1d2db94f66ef174de2544f25dcd9a2b5d21ce4cd9de",
+    "m1-t5.json": "0d0da25844d9fb9d42a09b190dd37a351b69468c5a7a480c1044baa563169f7b",
+    "m2-t1.json": "ca4368c1f5726e05b269204352d315f1b09bf53416a2332dbded380c8daaab9c",
+    "m2-t2.json": "50eb4206e68e09017e8e621cb57025fe3cfdd68f1b0b68ae1e691c240296b6c5",
+    "m2-t3.json": "970be2d24e701225e002612a0220983cc1b3017e578be81dc96053de6caf6a69",
+    "m2-t4.json": "b14f6895ece6d071b32757ce7e3e4e1b40ada84aacbc82b91e84219d066d80de",
+    "m2-t5.json": "e61865348c07a024c04d450a3e148a408ec975cd5d54db4607694ab3537d043d",
+    "m3-t1.json": "52ba82b3d97cdabf0b3779c34ee4bb8dca0dbf13c8602bbffeb2afc3c202b7d8",
+    "m3-t2.json": "639b8cdfea1dcca68e73554d8109a00af0339c32f7a155ab5a6cd2f8685dae90",
+    "m3-t3.json": "65fc63f76eaf12228ce932ffd517b7e6c2483b6e60142f251b72e3144364da52",
+    "m3-t4.json": "ef3c01b08270f359f78460721395bef00fe326e2d8d8ae9577993de2bc13d028",
+    "m3-t5.json": "a81bae58accd24d240b93601cd65411cf1d6c36798bee8f93ace0622eb36a983",
+    "m4-t1.json": "d5856b5b28c38cd877a3805a7c11eb964a75f92f19afa83b1f94dda987fc0c3b",
+    "m4-t2.json": "521710bd1c5bab22c5efd0d3ce6965085903bb86544fa4b4179b5fb9f59e3a9d",
+    "m4-t3.json": "a1e7ea8b378a8c9e1f2735db2f33c12eac5e00b5e2b1ad5c58c0256ca7f31fb5",
+    "m4-t4.json": "1b34985300e1ebfc0dfbd82862e52d8cfe90112ae2256a685c54581c65ecbbd4",
+    "m4-t5.json": "18187ae8addae3bae80d06c709c55d045f45e00f42209bd86cbf04e5892d8f3b",
+    "m5-t1.json": "7b4e8e135243177d6ae829746f8a188c5012e6e424fec128872ecdd0bf767040",
+    "m5-t2.json": "e7e68c8ff2596aa62ea716149f4822bd3d6a9465e1c386653b27f35a8f5ba5a7",
+    "m5-t3.json": "16e87303fb8707e9138d73c1cca4e541c539cc09c6daa8f93243e07a95fd15d9",
+    "m5-t4.json": "6b3291aed287a837928c69386d344bad9dfa705f6c87cd12921ab2cbca7df24c",
+    "m5-t5.json": "0b93b54ad98ecd52e5e0c5278e42329d3a0a8ee3dbb79db25ab4bac063081e95"
+  }
+}

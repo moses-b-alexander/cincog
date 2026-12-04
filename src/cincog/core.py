@@ -2,10 +2,17 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import copy
 import hashlib
 import json
 from typing import Any
 from .termination import TerminalCondition, UIOptions
+from .actions import ActionSpec, check_json, validate_actions, _keys
+
+
+class CancellationRequested(RuntimeError):
+    """A policy request was stopped cooperatively before external execution."""
+
 
 def canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
@@ -97,6 +104,7 @@ class ExperimentSpec:
     terminal: TerminalCondition = field(kw_only=True)
     ui: UIOptions = field(default_factory=UIOptions, kw_only=True)
     version: str = "1"
+    action_specs: tuple[ActionSpec, ...] | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         _name(self.id, "experiment id")
@@ -127,6 +135,17 @@ class ExperimentSpec:
                 raise ValueError(f"Unknown phase {rule.at.phase!r}")
             if not set(rule.channels) <= set(channels):
                 raise ValueError("Unknown channel in communication rule")
+        if self.action_specs is not None:
+            if type(self.action_specs) not in (tuple, list) or any(not isinstance(s, ActionSpec) for s in self.action_specs):
+                raise TypeError("action_specs requires a sequence of ActionSpec values")
+            object.__setattr__(self, "action_specs", tuple(self.action_specs))
+            if len({s.kind for s in self.action_specs}) != len(self.action_specs):
+                raise ValueError("Action kinds must be unique")
+            for spec in self.action_specs:
+                if not set(spec.actors) <= set(self.actors) or not set(spec.phases) <= set(self.phase_names):
+                    raise ValueError("Action contract references an unknown actor or phase")
+                if any(a not in self.participants[p] for a in spec.actors for p in spec.phases):
+                    raise ValueError("Action authority must agree with phase participants")
 
     @property
     def cycles(self):
@@ -147,18 +166,26 @@ class ExperimentSpec:
         return self.phase_names[(self.phase_names.index(phase)+1) % len(self.phases)]
 
     def to_dict(self):
-        return {"schema_version": "cincog.experiment.v2", "id": self.id, "version": self.version,
+        return {"schema_version": "cincog.experiment.v3" if self.action_specs is not None else "cincog.experiment.v2", "id": self.id, "version": self.version,
                 "actors": list(self.actors), "phases": [asdict(p) for p in self.phases],
                 "channels": [asdict(c) for c in self.channels], "cycles": self.cycles,
                 "communication_rules": [r.to_dict() for r in self.communication_rules],
-                "terminal": self.terminal.to_dict(), "ui": asdict(self.ui)}
+                "terminal": self.terminal.to_dict(), "ui": asdict(self.ui),
+                **({"action_specs": [s.to_dict() for s in self.action_specs]} if self.action_specs is not None else {})}
 
     @classmethod
     def from_dict(cls, value):
         data = dict(value)
         schema = data.pop("schema_version", None)
-        if schema not in ("cincog.experiment.v1", "cincog.experiment.v2"):
+        if schema not in ("cincog.experiment.v1", "cincog.experiment.v2", "cincog.experiment.v3"):
             raise ValueError("Unsupported experiment schema")
+        if schema == "cincog.experiment.v3":
+            specs = data.pop("action_specs", None)
+            if type(specs) is not list:
+                raise ValueError("Experiment v3 requires an explicit action registry")
+            data["action_specs"] = tuple(ActionSpec.from_dict(s) for s in specs)
+        elif "action_specs" in data:
+            raise ValueError("Action registries require experiment v3")
         cycles = data.pop("cycles", None)
         data["terminal"] = (TerminalCondition.after_cycles(cycles) if schema.endswith(".v1")
                             else TerminalCondition(**data["terminal"]))
@@ -181,11 +208,31 @@ class Action:
     kind: str
     payload: dict[str, Any]
 
+    def __post_init__(self):
+        _name(self.kind, "action kind")
+        if type(self.payload) is not dict:
+            raise ValueError("Action payload must be an object")
+        check_json(self.payload, "payload")
+        object.__setattr__(self, "payload", copy.deepcopy(self.payload))
+
+    @classmethod
+    def from_dict(cls, value, *, spec=None, actor=None, phase=None):
+        _keys(value, ("kind", "payload"), "action")
+        action = cls(value["kind"], value["payload"])
+        if spec is not None:
+            spec.validate(action, actor=actor, phase=phase)
+        return action
+
 
 @dataclass(frozen=True)
 class Communication:
     channel: str
     content: str
+
+    def __post_init__(self):
+        _name(self.channel, "channel")
+        if type(self.content) is not str:
+            raise ValueError("Communication content must be text")
 
 
 @dataclass(frozen=True)
@@ -193,10 +240,25 @@ class Decision:
     actions: tuple[Action, ...] = field(default_factory=tuple)
     communications: tuple[Communication, ...] = field(default_factory=tuple)
 
+    def __post_init__(self):
+        for name, expected in (("actions", Action), ("communications", Communication)):
+            values = getattr(self, name)
+            if type(values) not in (list, tuple) or any(type(v) is not expected for v in values):
+                raise ValueError(f"{name} requires a sequence of {expected.__name__} values")
+            object.__setattr__(self, name, tuple(copy.deepcopy(values)))
+
     def to_dict(self):
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, value):
-        return cls(tuple(Action(**a) for a in value["actions"]),
-                   tuple(Communication(**c) for c in value["communications"]))
+    def from_dict(cls, value, *, action_specs=None, actor=None, phase=None):
+        _keys(value, ("actions", "communications"), "decision")
+        if any(type(value[k]) not in (list, tuple) for k in value):
+            raise ValueError("Decision actions and communications must be arrays")
+        communications = []
+        for message in value["communications"]:
+            _keys(message, ("channel", "content"), "communication")
+            communications.append(Communication(**message))
+        decision = cls(tuple(Action.from_dict(a) for a in value["actions"]), tuple(communications))
+        validate_actions(decision.actions, action_specs, actor=actor, phase=phase)
+        return decision

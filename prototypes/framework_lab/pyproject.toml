@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cincog-framework-lab"
+dynamic = ["version"]
+description = "Cincog coordination experiments with registered studies and offline replay"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cincog-lab = "framework_lab.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["framework_lab*", "studies.c2", "studies.c4"]
+
+[tool.setuptools.dynamic]
+version = {attr = "framework_lab.__version__"}
+
+[tool.setuptools.package-data]
+framework_lab = ["words.txt", "*.json", "**/*.json", "**/*.md"]

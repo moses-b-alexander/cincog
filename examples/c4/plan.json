@@ -1,0 +1,315 @@
+{
+  "assignments": [
+    {
+      "id": "m1-t1",
+      "model": "qwen3:8b",
+      "sender": "tools",
+      "a_seed": 11001,
+      "c_seed": 22001
+    },
+    {
+      "id": "m1-t2",
+      "model": "qwen3:8b",
+      "sender": "json",
+      "a_seed": 11002,
+      "c_seed": 22002
+    },
+    {
+      "id": "m1-t3",
+      "model": "qwen3:8b",
+      "sender": "tools",
+      "a_seed": 11003,
+      "c_seed": 22003
+    },
+    {
+      "id": "m1-t4",
+      "model": "qwen3:8b",
+      "sender": "json",
+      "a_seed": 11004,
+      "c_seed": 22004
+    },
+    {
+      "id": "m1-t5",
+      "model": "qwen3:8b",
+      "sender": "tools",
+      "a_seed": 11005,
+      "c_seed": 22005
+    },
+    {
+      "id": "m2-t1",
+      "model": "llama3.2:3b",
+      "sender": "json",
+      "a_seed": 11001,
+      "c_seed": 22001
+    },
+    {
+      "id": "m2-t2",
+      "model": "llama3.2:3b",
+      "sender": "tools",
+      "a_seed": 11002,
+      "c_seed": 22002
+    },
+    {
+      "id": "m2-t3",
+      "model": "llama3.2:3b",
+      "sender": "json",
+      "a_seed": 11003,
+      "c_seed": 22003
+    },
+    {
+      "id": "m2-t4",
+      "model": "llama3.2:3b",
+      "sender": "tools",
+      "a_seed": 11004,
+      "c_seed": 22004
+    },
+    {
+      "id": "m2-t5",
+      "model": "llama3.2:3b",
+      "sender": "json",
+      "a_seed": 11005,
+      "c_seed": 22005
+    },
+    {
+      "id": "m3-t1",
+      "model": "phi4-mini:3.8b",
+      "sender": "tools",
+      "a_seed": 11001,
+      "c_seed": 22001
+    },
+    {
+      "id": "m3-t2",
+      "model": "phi4-mini:3.8b",
+      "sender": "json",
+      "a_seed": 11002,
+      "c_seed": 22002
+    },
+    {
+      "id": "m3-t3",
+      "model": "phi4-mini:3.8b",
+      "sender": "tools",
+      "a_seed": 11003,
+      "c_seed": 22003
+    },
+    {
+      "id": "m3-t4",
+      "model": "phi4-mini:3.8b",
+      "sender": "json",
+      "a_seed": 11004,
+      "c_seed": 22004
+    },
+    {
+      "id": "m3-t5",
+      "model": "phi4-mini:3.8b",
+      "sender": "tools",
+      "a_seed": 11005,
+      "c_seed": 22005
+    },
+    {
+      "id": "m4-t1",
+      "model": "qwen2.5:3b",
+      "sender": "json",
+      "a_seed": 11001,
+      "c_seed": 22001
+    },
+    {
+      "id": "m4-t2",
+      "model": "qwen2.5:3b",
+      "sender": "tools",
+      "a_seed": 11002,
+      "c_seed": 22002
+    },
+    {
+      "id": "m4-t3",
+      "model": "qwen2.5:3b",
+      "sender": "json",
+      "a_seed": 11003,
+      "c_seed": 22003
+    },
+    {
+      "id": "m4-t4",
+      "model": "qwen2.5:3b",
+      "sender": "tools",
+      "a_seed": 11004,
+      "c_seed": 22004
+    },
+    {
+      "id": "m4-t5",
+      "model": "qwen2.5:3b",
+      "sender": "json",
+      "a_seed": 11005,
+      "c_seed": 22005
+    },
+    {
+      "id": "m5-t1",
+      "model": "granite3.3:2b",
+      "sender": "tools",
+      "a_seed": 11001,
+      "c_seed": 22001
+    },
+    {
+      "id": "m5-t2",
+      "model": "granite3.3:2b",
+      "sender": "json",
+      "a_seed": 11002,
+      "c_seed": 22002
+    },
+    {
+      "id": "m5-t3",
+      "model": "granite3.3:2b",
+      "sender": "tools",
+      "a_seed": 11003,
+      "c_seed": 22003
+    },
+    {
+      "id": "m5-t4",
+      "model": "granite3.3:2b",
+      "sender": "json",
+      "a_seed": 11004,
+      "c_seed": 22004
+    },
+    {
+      "id": "m5-t5",
+      "model": "granite3.3:2b",
+      "sender": "tools",
+      "a_seed": 11005,
+      "c_seed": 22005
+    }
+  ],
+  "settings": {
+    "temperature": 0.7,
+    "num_predict": 128,
+    "num_ctx": 8192
+  },
+  "inventory": {
+    "server": {
+      "version": "0.40.15"
+    },
+    "models": {
+      "qwen3:8b": {
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "8.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 40960,
+          "embedding_length": 4096,
+          "runner": "ggml"
+        },
+        "size": 5225388164,
+        "template": "\n{{- $lastUserIdx := -1 -}}\n{{- range $idx, $msg := .Messages -}}\n{{- if eq $msg.Role \"user\" }}{{ $lastUserIdx = $idx }}{{ end -}}\n{{- end }}\n{{- if or .System .Tools }}<|im_start|>system\n{{ if .System }}\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{{- range .Tools }}\n{\"type\": \"function\", \"function\": {{ .Function }}}\n{{- end }}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>\n{{- end -}}\n<|im_end|>\n{{ end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if eq .Role \"user\" }}<|im_start|>user\n{{ .Content }}\n{{- if and $.IsThinkSet (eq $i $lastUserIdx) }}\n   {{- if $.Think -}}\n      {{- \" \"}}/think\n   {{- else -}}\n      {{- \" \"}}/no_think\n   {{- end -}}\n{{- end }}<|im_end|>\n{{ else if eq .Role \"assistant\" }}<|im_start|>assistant\n{{ if (and $.IsThinkSet (and .Thinking (or $last (gt $i $lastUserIdx)))) -}}\n<think>{{ .Thinking }}</think>\n{{ end -}}\n{{ if .Content }}{{ .Content }}\n{{- else if .ToolCalls }}<tool_call>\n{{ range .ToolCalls }}{\"name\": \"{{ .Function.Name }}\", \"arguments\": {{ .Function.Arguments }}}\n{{ end }}</tool_call>\n{{- end }}{{ if not $last }}<|im_end|>\n{{ end }}\n{{- else if eq .Role \"tool\" }}<|im_start|>user\n<tool_response>\n{{ .Content }}\n</tool_response><|im_end|>\n{{ end }}\n{{- if and (ne .Role \"assistant\") $last }}<|im_start|>assistant\n{{ if and $.IsThinkSet (not $.Think) -}}\n<think>\n\n</think>\n\n{{ end -}}\n{{ end }}\n{{- end }}",
+        "parameters": "top_k                          20\ntop_p                          0.95\nrepeat_penalty                 1\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.6",
+        "capabilities": [
+          "completion",
+          "tools",
+          "thinking"
+        ]
+      },
+      "llama3.2:3b": {
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "llama",
+          "families": [
+            "llama"
+          ],
+          "parameter_size": "3.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 3072,
+          "runner": "ggml"
+        },
+        "size": 2019393189,
+        "template": "<|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\n\n{{ if .System }}{{ .System }}\n{{- end }}\n{{- if .Tools }}When you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities.\n{{- end }}<|eot_id|>\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 }}\n{{- if eq .Role \"user\" }}<|start_header_id|>user<|end_header_id|>\n{{- if and $.Tools $last }}\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}. Do not use variables.\n\n{{ range $.Tools }}\n{{- . }}\n{{ end }}\n{{ .Content }}<|eot_id|>\n{{- else }}\n\n{{ .Content }}<|eot_id|>\n{{- end }}{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- else if eq .Role \"assistant\" }}<|start_header_id|>assistant<|end_header_id|>\n{{- if .ToolCalls }}\n{{ range .ToolCalls }}\n{\"name\": \"{{ .Function.Name }}\", \"parameters\": {{ .Function.Arguments }}}{{ end }}\n{{- else }}\n\n{{ .Content }}\n{{- end }}{{ if not $last }}<|eot_id|>{{ end }}\n{{- else if eq .Role \"tool\" }}<|start_header_id|>ipython<|end_header_id|>\n\n{{ .Content }}<|eot_id|>{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- end }}\n{{- end }}",
+        "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      "phi4-mini:3.8b": {
+        "digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "phi3",
+          "families": [
+            "phi3"
+          ],
+          "parameter_size": "3.8B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 3072,
+          "runner": "ggml"
+        },
+        "size": 2491876774,
+        "template": "{{- if or .System .Tools }}<|system|>{{ if .System }}{{ .System }}{{ end }}\n{{- if .Tools }}{{ if not .System }}You are a helpful assistant with some tools.{{ end }}<|tool|>{{ .Tools }}<|/tool|><|end|>\n{{- end }}\n{{- end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if ne .Role \"system\" }}<|{{ .Role }}|>{{ .Content }}\n{{- if .ToolCalls }}<|tool_call|>[{{ range .ToolCalls }}{\"name\":\"{{ .Function.Name }}\",\"arguments\":{{ .Function.Arguments }}{{ end }}]<|/tool_call|>\n{{- end }}\n{{- if not $last }}<|end|>\n{{- end }}\n{{- if and (ne .Role \"assistant\") $last }}<|end|><|assistant|>{{ end }}\n{{- end }}\n{{- end }}",
+        "parameters": null,
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      "qwen2.5:3b": {
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "3.1B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "size": 1929912432,
+        "template": "{{- if .Messages }}\n{{- if or .System .Tools }}<|im_start|>system\n{{- if .System }}\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{{- range .Tools }}\n{\"type\": \"function\", \"function\": {{ .Function }}}\n{{- end }}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>\n{{- end }}<|im_end|>\n{{ end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if eq .Role \"user\" }}<|im_start|>user\n{{ .Content }}<|im_end|>\n{{ else if eq .Role \"assistant\" }}<|im_start|>assistant\n{{ if .Content }}{{ .Content }}\n{{- else if .ToolCalls }}<tool_call>\n{{ range .ToolCalls }}{\"name\": \"{{ .Function.Name }}\", \"arguments\": {{ .Function.Arguments }}}\n{{ end }}</tool_call>\n{{- end }}{{ if not $last }}<|im_end|>\n{{ end }}\n{{- else if eq .Role \"tool\" }}<|im_start|>user\n<tool_response>\n{{ .Content }}\n</tool_response><|im_end|>\n{{ end }}\n{{- if and (ne .Role \"assistant\") $last }}<|im_start|>assistant\n{{ end }}\n{{- end }}\n{{- else }}\n{{- if .System }}<|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{ if .Prompt }}<|im_start|>user\n{{ .Prompt }}<|im_end|>\n{{ end }}<|im_start|>assistant\n{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}",
+        "parameters": null,
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      "granite3.3:2b": {
+        "digest": "07bd1f170855240f9e162bf54ea494a8bc1c73d8cbd1365d7fccbeb7d2504947",
+        "details": {
+          "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852",
+          "format": "gguf",
+          "family": "granite",
+          "families": [
+            "granite"
+          ],
+          "parameter_size": "2.5B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "size": 1545321637,
+        "template": "{{- /*\n\n------ MESSAGE PARSING ------\n\n*/}}\n{{- /*\nDeclare the prompt structure variables to be filled in from messages\n*/}}\n{{- $system := \"\" }}\n{{- $documents := \"\" }}\n{{- $documentCounter := 0 }}\n{{- $thinking := false }}\n{{- $citations := false }}\n{{- $hallucinations := false }}\n{{- $length := \"\" }}\n{{- $originality := \"\" }}\n\n{{- /*\nLoop over messages and look for a user-provided system message and documents\n*/ -}}\n{{- range .Messages }}\n\n    {{- /* User defined system prompt(s) */}}\n    {{- if (eq .Role \"system\")}}\n        {{- if (ne $system \"\") }}\n            {{- $system = print $system \"\\n\\n\" }}\n        {{- end}}\n        {{- $system = print $system .Content }}\n    {{- end}}\n\n    {{- /*\n    NOTE: Since Ollama collates consecutive roles, for control and documents, we\n        work around this by allowing the role to contain a qualifier after the\n        role string.\n    */ -}}\n\n    {{- /* Role specified controls */ -}}\n    {{- if (and (ge (len .Role) 7) (eq (slice .Role 0 7) \"control\")) }}\n        {{- if (eq .Content \"thinking\")}}{{- $thinking = true }}{{- end}}\n        {{- if (eq .Content \"citations\")}}{{- $citations = true }}{{- end}}\n        {{- if (eq .Content \"hallucinations\")}}{{- $hallucinations = true }}{{- end}}\n        {{- if (and (ge (len .Content) 7) (eq (slice .Content 0 7) \"length \"))}}\n            {{- $length = slice .Content 7 }}\n        {{- end}}\n        {{- if (and (ge (len .Content) 12) (eq (slice .Content 0 12) \"originality \"))}}\n            {{- $originality = slice .Content 12 }}\n        {{- end}}\n    {{- end}}\n\n    {{- /* Role specified document */ -}}\n    {{- if (and (ge (len .Role) 8) (eq (slice .Role 0 8) \"document\")) }}\n        {{- if (ne $documentCounter 0)}}\n            {{- $documents = print $documents \"\\n\\n\"}}\n        {{- end}}\n        {{- $identifier := \"\"}}\n        {{- if (ge (len .Role) 9) }}\n            {{- $identifier = (slice .Role 9)}}\n        {{- end}}\n        {{- if (eq $identifier \"\") }}\n            {{- $identifier := print $documentCounter}}\n        {{- end}}\n        {{- $documents = print $documents \"<|start_of_role|>document {\\\"document_id\\\": \\\"\" $identifier \"\\\"}<|end_of_role|>\\n\" .Content \"<|end_of_text|>\"}}\n        {{- $documentCounter = len (printf \"a%*s\" $documentCounter \"\")}}\n    {{- end}}\n{{- end}}\n\n{{- /*\nIf no user message provided, build the default system message\n*/ -}}\n{{- if eq $system \"\" }}\n    {{- $system = \"Knowledge Cutoff Date: April 2024.\\nYou are Granite, developed by IBM.\"}}\n\n    {{- /* Add Tools prompt */}}\n    {{- if .Tools }}\n        {{- $system = print $system \" You are a helpful assistant with access to the following tools. When a tool is required to answer the user's query, respond only with <|tool_call|> followed by a JSON list of tools used. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.\" }}\n    {{- end}}\n\n    {{- /* Add documents prompt */}}\n    {{- if $documents }}\n        {{- if .Tools }}\n            {{- $system = print $system \"\\n\"}}\n        {{- else }}\n            {{- $system = print $system \" \"}}\n        {{- end}}\n        {{- $system = print $system \"Write the response to the user's input by strictly aligning with the facts in the provided documents. If the information needed to answer the question is not available in the documents, inform the user that the question cannot be answered based on the available data.\" }}\n        {{- if $citations}}\n            {{- $system = print $system \"\\nUse the symbols <|start_of_cite|> and <|end_of_cite|> to indicate when a fact comes from a document in the search result, e.g <|start_of_cite|> {document_id: 1}my fact <|end_of_cite|> for a fact from document 1. Afterwards, list all the citations with their corresponding documents in an ordered list.\"}}\n        {{- end}}\n        {{- if $hallucinations}}\n            {{- $system = print $system \"\\nFinally, after the response is written, include a numbered list of sentences from the response with a corresponding risk value that are hallucinated and not based in the documents.\"}}\n        {{- end}}\n    {{- end}}\n\n    {{- /* Prompt without tools or documents */}}\n    {{- if (and (not .Tools) (not $documents)) }}\n        {{- $system = print $system \" You are a helpful AI assistant.\"}}\n        {{- if $thinking}}\n            {{- $system = print $system \"\\nRespond to every user query in a comprehensive and detailed way. You can write down your thoughts and reasoning process before responding. In the thought process, engage in a comprehensive cycle of analysis, summarization, exploration, reassessment, reflection, backtracing, and iteration to develop well-considered thinking process. In the response section, based on various attempts, explorations, and reflections from the thoughts section, systematically present the final solution that you deem correct. The response should summarize the thought process. Write your thoughts between <think></think> and write your response between <response></response> for each user query.\"}}\n        {{- end}}\n    {{- end}}\n\n{{- end}}\n{{- /*\n\n------ TEMPLATE EXPANSION ------\n\n*/}}\n{{- /* System Prompt */ -}}\n<|start_of_role|>system<|end_of_role|>{{- $system }}<|end_of_text|>\n\n{{- /* Tools */ -}}\n{{- if .Tools }}\n<|start_of_role|>available_tools<|end_of_role|>[\n{{- range $index, $_ := .Tools }}\n{{ . }}\n{{- if and (ne (len (slice $.Tools $index)) 1) (gt (len $.Tools) 1) }},\n{{- end}}\n{{- end }}\n]<|end_of_text|>\n{{- end}}\n\n{{- /* Documents */ -}}\n{{- if $documents }}\n{{ $documents }}\n{{- end}}\n\n{{- /* Standard Messages */}}\n{{- range $index, $_ := .Messages }}\n{{- if (and\n    (ne .Role \"system\")\n    (or (lt (len .Role) 7) (ne (slice .Role 0 7) \"control\"))\n    (or (lt (len .Role) 8) (ne (slice .Role 0 8) \"document\"))\n)}}\n<|start_of_role|>\n{{- if eq .Role \"tool\" }}tool_response\n{{- else }}{{ .Role }}\n{{- end }}<|end_of_role|>\n{{- if .Content }}{{ .Content }}\n{{- else if .ToolCalls }}<|tool_call|>\n{{- range .ToolCalls }}{\"name\": \"{{ .Function.Name }}\", \"arguments\": {{ .Function.Arguments }}}\n{{- end }}\n{{- end }}\n{{- if eq (len (slice $.Messages $index)) 1 }}\n{{- if eq .Role \"assistant\" }}\n{{- else }}<|end_of_text|>\n<|start_of_role|>assistant\n{{- if and (ne $length \"\") (ne $originality \"\") }} {\"length\": \"{{ $length }}\", \"originality\": \"{{ $originality }}\"}\n{{- else if ne $length \"\" }} {\"length\": \"{{ $length }}\"}\n{{- else if ne $originality \"\" }} {\"originality\": \"{{ $originality }}\"}\n{{- end }}<|end_of_role|>\n{{- end -}}\n{{- else }}<|end_of_text|>\n{{- end }}\n{{- end }}\n{{- end }}",
+        "parameters": null,
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      }
+    },
+    "packages": {
+      "langchain-ollama": "1.1.0",
+      "langgraph": "1.2.23",
+      "ollama": "0.6.3",
+      "httpx": "0.28.1"
+    }
+  },
+  "tool_names": "bare",
+  "task025_plan_sha256": "e0a0b2c2532eb3d4f83757e4318cb9072c4b54c0beabdc7e8940a50898fa74ea"
+}

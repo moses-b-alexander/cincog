@@ -4,7 +4,7 @@ The user requested a copy of the GPU/cloud breakdown in a regular ChatGPT chat o
 
 ## Completed work
 
-- Created the regular ChatGPT conversation [Cincog GPU and cloud breakdown](https://chatgpt.com/c/6af6e7ce-5c18-83e9-b08a-76d8dcda2740) through the native app's Chat-mode New chat control. The dedicated creation tool offered work chats rather than the requested regular chat, so it was not used to create a substitute local task.
+- Created the regular ChatGPT conversation Cincog GPU and cloud breakdown through the native app's Chat-mode New chat control. The dedicated creation tool offered work chats rather than the requested regular chat, so it was not used to create a substitute local task.
 - Copied the previous answer with an instruction to reproduce its formatted content without new research or execution. Verified the rendered answer in the native app. Chat metadata reports `kind=chatgpt`, `projectId=null`, and no working directory. The phone itself was not inspected; local filesystem/localhost links in the historical copy still refer to the Windows machine.
 - Prepared [the continuation brief](../handoffs/2026-11-13-continuation.md), covering the canonical checkout, uncommitted state, phase/communication contract, exact C2 numerics/termination, actual records, current API/UI, model/concurrency/history limitations, counterfactual caveats, dated cloud findings, deferred integrations and next-work sequence.
 - Updated `HANDOFF.md` as the entry point. Corrected stale current guidance in runtime, storage/history, local-experiment and model-control docs. Historical task reports and finite experiment examples remain intact.

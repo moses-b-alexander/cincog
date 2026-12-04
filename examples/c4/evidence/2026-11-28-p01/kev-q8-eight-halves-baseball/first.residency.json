@@ -1,0 +1,24 @@
+{
+  "models": [
+    {
+      "name": "kev:0.8b-q8_0",
+      "model": "kev:0.8b-q8_0",
+      "size": 2627825827,
+      "digest": "a2f47e09befbeaf7548572310d46f794b05c010a20ea5e64e9947eb479c23b31",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "752.92M",
+        "quantization_level": "Q8_0"
+      },
+      "expires_at": "2026-11-28T19:29:30.1261371-05:00",
+      "size_vram": 2627825827,
+      "context_length": 73728,
+      "runner": "llamacpp"
+    }
+  ]
+}

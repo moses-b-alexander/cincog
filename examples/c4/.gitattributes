@@ -1,0 +1,9 @@
+known_halves.py text eol=lf
+run_panel.py text eol=lf
+panel_export.py text eol=lf
+panel_timings.py text eol=lf
+evidence/2026-11-28-p01/kev-q8-eight-halves-baseball/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+evidence/2026-11-29-p01/full-47-native*/export/** -text
+evidence/2026-11-29-p01/full-47-native*/timing/** text eol=lf
+evidence/2026-11-29-p01/full-47-native/verification/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+evidence/2026-11-29-p01/full-47-native/verification/replay.txt -text whitespace=trailing-space,space-before-tab,cr-at-eol

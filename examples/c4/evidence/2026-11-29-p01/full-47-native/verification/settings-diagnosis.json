@@ -1,0 +1,391 @@
+{
+  "block_count": 141,
+  "changed_settings_blocks": {
+    "1-01": {
+      "checkpoint": "aminroudaki/decisio-gemma-tuned:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "1-03": {
+      "checkpoint": "aminroudaki/decisio-v3:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "1-04": {
+      "checkpoint": "ASymptOmatik/d3-q4_K_M:27b",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ]
+    },
+    "1-21": {
+      "checkpoint": "kev:4b-q8_0",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "1-22": {
+      "checkpoint": "kev:9b-bf16",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "1-23": {
+      "checkpoint": "kev:9b-q4_K_M",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "1-44": {
+      "checkpoint": "turintech/clef-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "1-45": {
+      "checkpoint": "turintech/clef-flash-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "2-01": {
+      "checkpoint": "aminroudaki/decisio-gemma-tuned:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "2-03": {
+      "checkpoint": "aminroudaki/decisio-v3:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "2-04": {
+      "checkpoint": "ASymptOmatik/d3-q4_K_M:27b",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ]
+    },
+    "2-21": {
+      "checkpoint": "kev:4b-q8_0",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "2-22": {
+      "checkpoint": "kev:9b-bf16",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "2-23": {
+      "checkpoint": "kev:9b-q4_K_M",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "2-44": {
+      "checkpoint": "turintech/clef-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "2-45": {
+      "checkpoint": "turintech/clef-flash-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "3-01": {
+      "checkpoint": "aminroudaki/decisio-gemma-tuned:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "3-03": {
+      "checkpoint": "aminroudaki/decisio-v3:q4_k_m",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\"",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096",
+        "stop                           \"<turn|>\""
+      ]
+    },
+    "3-04": {
+      "checkpoint": "ASymptOmatik/d3-q4_K_M:27b",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ],
+      "D_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ]
+    },
+    "3-21": {
+      "checkpoint": "kev:4b-q8_0",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "3-22": {
+      "checkpoint": "kev:9b-bf16",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "3-23": {
+      "checkpoint": "kev:9b-q4_K_M",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "3-44": {
+      "checkpoint": "turintech/clef-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    },
+    "3-45": {
+      "checkpoint": "turintech/clef-flash-artemis:iq4_xs",
+      "different_fields": [
+        "parameters"
+      ],
+      "only_order_of_different_parameter_names_changed": true,
+      "C_parameters": [
+        "num_batch                      512",
+        "num_ctx                        4096"
+      ],
+      "D_parameters": [
+        "num_ctx                        4096",
+        "num_batch                      512"
+      ]
+    }
+  },
+  "changed_tags": [
+    "ASymptOmatik/d3-q4_K_M:27b",
+    "aminroudaki/decisio-gemma-tuned:q4_k_m",
+    "aminroudaki/decisio-v3:q4_k_m",
+    "kev:4b-q8_0",
+    "kev:9b-bf16",
+    "kev:9b-q4_K_M",
+    "turintech/clef-artemis:iq4_xs",
+    "turintech/clef-flash-artemis:iq4_xs"
+  ],
+  "rows_changed_by_field": {
+    "view_key": 296
+  },
+  "changed_view_key_rows_not_explained_by_order": []
+}

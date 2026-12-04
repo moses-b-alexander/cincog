@@ -14,7 +14,7 @@ Branch: `feat/001-c2-branching`. Base HEAD: `4215703cb7b24764dd2a72718c557500ea0
 
 Tasks 001–010 are complete; task 011 prepares this handoff and copies the cloud breakdown into a regular ChatGPT conversation. No cloud deployment, larger-model download, hosted-provider adapter or C3 execution was performed. The user's latest request is handoff preparation, not launching the next experiment or purchasing resources.
 
-The phone-readable copy is **[Cincog GPU and cloud breakdown](https://chatgpt.com/c/6af6e7ce-5c18-83e9-b08a-76d8dcda2740)**. It is a regular ChatGPT chat with no project. It contains the full previous answer and public source links; local filesystem and localhost links in that historical copy still refer to the Windows computer. A regular chat does not automatically inherit access to this repository.
+The phone-readable copy is **Cincog GPU and cloud breakdown**. It is a regular ChatGPT chat with no project. It contains the full previous answer and public source links; local filesystem and localhost links in that historical copy still refer to the Windows computer. A regular chat does not automatically inherit access to this repository.
 
 ## User priorities and design intent
 

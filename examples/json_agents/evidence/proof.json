@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "checks": {
+    "projection": {
+      "command": [
+        "C:\\Users\\rudig\\Documents\\py\\cincog\\.cache\\c4\\nagini\\Scripts\\nagini.exe",
+        "C:\\Users\\rudig\\.codex\\worktrees\\json-agent-contracts\\cincog\\.cache\\task029\\proofs\\projection\\checked.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "source_sha256": "ca7996a687fa1d3f8ca3827bdf4357f42a61c6d97e54cb61f8cdb2ebcb6c4cd8",
+      "output": "Verification successful\nVerification took 14.57 seconds.\n"
+    },
+    "wrong_half": {
+      "command": [
+        "C:\\Users\\rudig\\Documents\\py\\cincog\\.cache\\c4\\nagini\\Scripts\\nagini.exe",
+        "C:\\Users\\rudig\\.codex\\worktrees\\json-agent-contracts\\cincog\\.cache\\task029\\proofs\\wrong_half\\checked.py"
+      ],
+      "exit": 1,
+      "passed": true,
+      "source_sha256": "1ee9a55af6ee10fa56ad1f233f132fe15a374e8317b5d9ed88acbff5b804f1a3",
+      "output": "Verification failed\nErrors:\nPostcondition of project might not hold. Assertion Result() == (first * 456976 + second if arm == 0 else first if arm == 1 else second) might not hold. (checked.py@14.12--14.96).\nBranch conditions: \n  arm == 1 at checked.py@17.7--17.15\n  (not arm == 0) at checked.py@15.7--15.15\nVerification took 13.17 seconds.\n"
+    },
+    "cells": {
+      "command": [
+        "C:\\Users\\rudig\\Documents\\py\\cincog\\.cache\\c4\\nagini\\Scripts\\nagini.exe",
+        "C:\\Users\\rudig\\.codex\\worktrees\\json-agent-contracts\\cincog\\.cache\\task029\\proofs\\cells\\checked.py"
+      ],
+      "exit": 0,
+      "passed": true,
+      "source_sha256": "d8313d4ff0905932b0d7bd05c5a1512c69ea8272136784fb237a2e470315b3d1",
+      "output": "Verification successful\nVerification took 13.71 seconds.\n"
+    },
+    "wrong_cell": {
+      "command": [
+        "C:\\Users\\rudig\\Documents\\py\\cincog\\.cache\\c4\\nagini\\Scripts\\nagini.exe",
+        "C:\\Users\\rudig\\.codex\\worktrees\\json-agent-contracts\\cincog\\.cache\\task029\\proofs\\wrong_cell\\checked.py"
+      ],
+      "exit": 1,
+      "passed": true,
+      "source_sha256": "5d20380dca4da6e1ac962febf94ff796669eb7877bccfa7e53d5b5233353eb03",
+      "output": "Verification failed\nErrors:\nPostcondition of cell_after might not hold. Assertion Result() == (count - 1 if index == source else count + 1 if index == dest else count) might not hold. (checked.py@9.12--9.97).\nBranch conditions: \n  index != dest at checked.py@13.7--13.20\n  (not index == source) at checked.py@11.7--11.22\nVerification took 13.56 seconds.\n"
+    }
+  },
+  "runtime_sha256": {
+    "projection": "3b22bf9a48d39e7f578f3b354fc2d9d500de52fda00f5e5b415d3771caaefb7b",
+    "cells": "061b8b60374d447d4b679f76bfe99636a78d0f95a56be5139e245d49afcfb9c3"
+  }
+}

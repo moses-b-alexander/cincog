@@ -1,0 +1,43 @@
+{
+  "run": "full-47-native",
+  "started_utc": "2026-11-30T00:47:00.085015+00:00",
+  "finished_utc": "2026-11-30T01:34:10.300873+00:00",
+  "collection_wall_seconds": 2830.215858,
+  "summed_issue_receipt_seconds": 2652.109243,
+  "native_http_statuses": {
+    "200": 1551
+  },
+  "local_service_reported_tokens_by_study": {
+    "1": {
+      "http_200": 705,
+      "input_tokens": 301530,
+      "receipts_with_input_tokens": 705,
+      "output_tokens": 0,
+      "receipts_with_output_tokens": 705
+    },
+    "2": {
+      "http_200": 423,
+      "input_tokens": 291978,
+      "receipts_with_input_tokens": 423,
+      "output_tokens": 0,
+      "receipts_with_output_tokens": 423
+    },
+    "3": {
+      "http_200": 423,
+      "input_tokens": 294342,
+      "receipts_with_input_tokens": 423,
+      "output_tokens": 0,
+      "receipts_with_output_tokens": 423
+    }
+  },
+  "max_observed_model_host_bytes": 14508590365,
+  "max_host_serving_tag": "cincog-wood-733585a9ebb620:ctx4k-b512",
+  "block_count": 141,
+  "verified_empty_entries": 141,
+  "verified_empty_post_release": 141,
+  "separate_startup": null,
+  "native_pre_request_residency": {
+    "cold": 141,
+    "warm": 1410
+  }
+}
