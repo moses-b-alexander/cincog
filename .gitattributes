@@ -2,3 +2,7 @@
 examples/json_agents/evidence/records.zip export-ignore
 prototypes/framework_lab/evidence/agent-authored-pilots.zip export-ignore
 prototypes/framework_lab/evidence/local-smoke.zip export-ignore
+
+# The December collector checks the on-disk bytes of these two engine files.
+prototypes/framework_lab/framework_lab/choices.py text eol=crlf
+prototypes/framework_lab/framework_lab/ollama_decision.py text eol=crlf

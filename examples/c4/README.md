@@ -4,6 +4,8 @@ The host selects a target from an ordered word bank, applies the scheduled rule 
 
 ## December 1 publication
 
+The repository includes the frozen collector, inputs, checksums and both replay packets. [Verify the publication offline or collect a new panel](2026-12-01/README.md)
+
 The 47 checkpoints saw the same scheduled clues. The eight-letter studies share the whole-word controls for DISTRESS, PROMPTED and BRUSHING. The alternating study also includes EARNINGS.
 
 | Study | What the receiver saw | Exact recoveries |

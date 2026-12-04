@@ -1,4 +1,8 @@
 known_halves.py text eol=lf
+2026-12-01/panel/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+2026-12-01/kev/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+2026-12-01/evidence/*.zip binary
+2026-12-01/SHA256SUMS text eol=lf
 run_panel.py text eol=lf
 panel_export.py text eol=lf
 panel_timings.py text eol=lf
