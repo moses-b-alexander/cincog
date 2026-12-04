@@ -18,31 +18,6 @@ The publication run `missing-letters-p01-2026-12-01` contains 752 deletion, 423 
 
 The separate December 1 Kev worked example (`icvxnwvl`) used one BASEBALL trial and its own ordered 64-word menu. Kev picked BASELINE from BASE and BASEBALL from both BASEBALL and BALL. Its three decisions are outside the publication denominators. [Play the clue](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/) · [Kev records and offline replay](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/evidence/kev.zip)
 
-## Earlier runs in this repository
+## Framework fixtures
 
-The [November panel design](../../docs/research/2026-11-28-missing-letters/README.md), [November 29 migration replay](evidence/2026-11-29-p01/full-47-native/verification/README.md) and [November 28 Kev pilot](../../docs/tasks/c4-kev-known-halves.md) document earlier runs. The December publication used a separately frozen collector, with scheduled breaks and a single offline tracking run. [Publication methods](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/methods.html)
-
-### Python and Nagini prototype
-
-The historical `codex/c4-nagini` branch ran the Python + Nagini game core. It resolves the sender and receiver actions, projects the whole word or a half, and scores accepted words. Shared Python code uses LangChain for Ollama and LangGraph for retries. The 64 bare-word tools and the unrestricted JSON response mode are the same at both endpoints. Each admitted sender feeds six independent receiver decisions.
-
-### Recorded Nagini run
-
-The five models each ran five assignments from the previous bare-word schedule. On this branch, 19/25 senders completed. Receivers returned an admitted tool call on 44/57 issued tool decisions and an admitted JSON object on 56/57 issued JSON decisions. There were 163 local model calls. All three implementations reproduced these 25 recorded blocks offline. The projection proof passed and the intentionally swapped half failed verification. The tested implementation commit is `c7dbccd5e0d2e7abe5b1ffdcb4a4adff5935b5bb`.
-
-The [per-assignment receipt](results.json) records the raw file hashes, totals and replay coverage. The [study report](../../docs/tasks/027-c4-three-branches.md) compares all three branches. The complete raw records, proof receipt and plan are archived locally in `C:/Users/rudig/Documents/py/cincog/.cache/c4-027/nagini-records.zip`.
-
-### Reproduce the Nagini run on the study machine
-
-From this branch's checkout, use the existing study environment and local toolchains. A fresh output directory starts a new run. An existing directory resumes completed assignments after validating their records.
-
-```powershell
-$studyCache = 'C:/Users/rudig/Documents/py/cincog/.cache'
-$studyPython = Join-Path $studyCache 'c4/venv/Scripts/python.exe'
-$env:C4_BUILD_DIR = Join-Path (Get-Location) '.cache/c4-build'
-& $studyPython -B examples/c4/backend.py verify --cache $studyCache --output $env:C4_BUILD_DIR
-& $studyPython -B examples/c4/trials.py run --output .cache/c4-trials
-& $studyPython -B examples/c4/trials.py check --output .cache/c4-trials
-```
-
-To check another branch's saved records, extract its ZIP into an empty directory and pass that directory to `trials.py replay --output`. Use `check` to additionally verify this branch's recorded source identity. `plan.json` pins the assignments, sampling settings, server, model digests, model templates and integration package versions.
+The installed `studies.c4` command is the 0.1 framework example. The combined C2/C4 replay fingerprints `plan.json`, `words.txt` and `projection.py` at their original paths. Its proof also imports `backend.py` and `core.py`. The December starter checks the original `run_panel.py` as a source reference before loading its own frozen collector. [Framework example](../../docs/registered-studies.md) · [December collector](2026-12-01/panel/run_panel.py)

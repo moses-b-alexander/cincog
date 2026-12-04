@@ -307,7 +307,7 @@ class NativeScoring(unittest.TestCase):
 
 class ToolSpecs(unittest.TestCase):
     def test_model_tag_names_a_folder_within_the_study(self):
-        from studies.c4_durability import model_dir
+        from .retired_c4.c4_durability import model_dir
         out = Path("study")
         self.assertEqual(model_dir(out, "org/model.3:q4"), out / "org_model.3_q4")
         for tag in ("", ".", "..", "org/../model", "org/model:.."):
@@ -315,7 +315,7 @@ class ToolSpecs(unittest.TestCase):
                 model_dir(out, tag)
 
     def test_resume_checks_later_existing_assignments_before_scoring(self):
-        from studies.c4_durability import model_dir, plan, run_cells, save
+        from .retired_c4.c4_durability import model_dir, plan, run_cells, save
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             jobs = plan(out)

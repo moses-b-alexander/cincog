@@ -1,5 +1,7 @@
 # Task 033 — S1 finite-choice participants
 
+The commands below apply to the [historical C4 study source](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/prototypes/framework_lab/studies/distribution.py). The [December publication guide](../../examples/c4/2026-12-01/README.md) has the current reproduction commands.
+
 The requested adapter is implemented on local feature branch `codex/s1-choice-adapter`, tested code commit `5f27460`, based on `ba23d7d`. The B staging and 0.1 review baseline remains `codex/agent-authored-pilots`. [Author guide and commands](../../prototypes/framework_lab/framework_lab/objects/AUTHOR.md#use-a-jev-system-one-participant) · [Implementation](../../prototypes/framework_lab/framework_lab/jev.py)
 
 ## Implementation report

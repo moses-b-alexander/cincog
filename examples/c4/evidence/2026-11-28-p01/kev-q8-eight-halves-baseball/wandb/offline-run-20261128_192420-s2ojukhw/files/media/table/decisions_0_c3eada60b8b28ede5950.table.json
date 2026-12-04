@@ -1,1 +1,0 @@
-{"columns":["condition","clue","guess","correct","target_probability","compatible_mass"],"data":[["whole","baseball","baseball",true,0.43079254073647855,0.43079254073647855],["first","base","baseline",false,0.05920084741234977,0.12322746190190892],["last","ball","baseball",true,0.2277957934169921,0.45302624944229425]]}

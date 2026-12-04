@@ -11,7 +11,7 @@ On 23 November 2026, six additional Windows checkpoints passed the same two live
 | `tev1:4b-q4_K_M` | 2.78 | 3.68 | [Tev1 4B](https://ollama.com/library/tev1:4b-q4_K_M) |
 | `nimble:9b-q4_K_M` | 5.63 | 5.89 | [Nimble 9B](https://ollama.com/library/nimble:9b-q4_K_M) |
 
-The final column links to the exact packages. Download size uses decimal GB. GPU allocation uses the post-decision Ollama `/api/ps` measurement in binary GiB. The checkpoints were loaded individually. These tests establish that the installed versions accepted those inputs and returned usable distributions. A comparison of policies across many draws is a separate experiment. The [five-model C4 study](c4-native-choice.md) uses Kev and D3. Raw evidence for these six probes, including the ordered menus, responses, package digests, and placement snapshots, is in `runs/systemone-inventory`.
+The final column links to the exact packages. Download size uses decimal GB. GPU allocation uses the post-decision Ollama `/api/ps` measurement in binary GiB. The checkpoints were loaded individually. These tests establish that the installed versions accepted those inputs and returned usable distributions. A comparison of policies across many draws is a separate experiment. The [five-model C4 study](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/docs/research/c4-native-choice.md) uses Kev and D3. Raw evidence for these six probes, including the ordered menus, responses, package digests, and placement snapshots, is in `runs/systemone-inventory`.
 
 ### Other official listings
 

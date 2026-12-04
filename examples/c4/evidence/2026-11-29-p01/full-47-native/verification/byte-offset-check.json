@@ -1,9 +1,0 @@
-{
-  "old_results_sha256": "6548c20776e1b6eb3178963fa5bb148f1ae13cbbe6af7b2c58b9baf53bc3e8b7",
-  "new_results_sha256": "95430a40142f3139aeb20148a339d5e2078dec579da70a268e3b95fe55ecaf07",
-  "results_file_bytes_each": 5251906,
-  "differing_byte_count": 17884,
-  "first_differing_byte_offset_zero_based": 6244,
-  "changed_view_key_literals": 296,
-  "differing_bytes_outside_view_key_values": 0
-}

@@ -18,7 +18,7 @@ cincog-lab recipes C4 --output recipe-words.json
 
 A run uses a deterministic scripted responder by default. `--ollama qwen2.5:3b` chooses an already-installed model on the local Ollama service. `--config PATH` supplies baseline fixture values. For example, `{"horizon":6,"seed":7}` requests six C2 plays. To start with an assigned C4 calibration, use `{"assigned_word":"firewood"}`. The default C4 sender is free to choose. Output paths must be new. Each record carries the settings, binding, actual public requests, raw replies, admitted actions and outcomes. Live records also include the Ollama request and response bodies. These records contain private experiment data.
 
-To run directly from this directory without installation use `python -m framework_lab objects C2`. To author another task, import one candidate and call your workflow in your own script. The baseline CLI recognizes the two comparison cases. The [four-arm external study](studies/four_arm_study.py) uses all three public APIs without registering a case with the CLI.
+To run directly from this directory without installation use `python -m framework_lab objects C2`. To author another task, import one candidate and call your workflow in your own script. The baseline CLI recognizes the two comparison cases. The archived [four-arm external study](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/prototypes/framework_lab/studies/four_arm_study.py) used all three public APIs without registering a case with the CLI.
 
 ## Three authoring models
 
@@ -124,7 +124,7 @@ Compilation happens in the `Recipe` constructor. The compiler can establish that
 
 ## What distinguished the designs in use
 
-* **A blank message is a delivery.** An independent researcher implemented the same fourth C4 arm in all three APIs. An empty string reached C, which still had to guess. Losing the preceding receiver to a simulated service failure left the later arms intact. A and B used the same Python loop. B's extra objects did not catch an additional error in this exercise. The original C recipe tested whether the fragment was truthy, which would have skipped the new arm. The shipped version tests whether the sender produced a word. [External study](studies/four_arm_study.py)
+* **A blank message is a delivery.** An independent researcher implemented the same fourth C4 arm in all three APIs. An empty string reached C, which still had to guess. Losing the preceding receiver to a simulated service failure left the later arms intact. A and B used the same Python loop. B's extra objects did not catch an additional error in this exercise. The original C recipe tested whether the fragment was truthy, which would have skipped the new arm. The shipped version tests whether the sender produced a word. [External study](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/prototypes/framework_lab/studies/four_arm_study.py)
 * **A score change and an incentive change produce different records.** Four forced moves yielded 30 gross yards. Three yard-equivalents per move rescored this trace to 18. A fresh cost-responsive scripted policy offered the announced price held, yielding 22 net. Both trajectories met the original four-play threshold. The recipe author replaced the question operation while reusing the play and score operations. The baseline QB saw prior yardages; announcing an objective does not itself deliver a net-payoff signal. This is a test policy, not a claim about model preferences. [Incentive study](studies/economic_checks.py)
 * **The denominator lives above the decision loop.** Across 12 paired C2 seeds, a deliberately failing policy exhausted its second decision in two episodes. Comparing its ten completed episodes with all twelve controls suggested a gain of 0.625 yards. The ten complete paired differences were exactly zero. The first-two-play objective on the twelve saved control traces gave 8/12. All three expose enough data for this analysis when the caller knows the planned assignments. None of the three records a never-started assignment for an entire study. [Attrition study](studies/economic_checks.py)
 
@@ -134,7 +134,6 @@ Use the lab directory as the working directory. The final command uses the origi
 
 ```console
 python -m unittest discover -v
-python -m studies.four_arm_study
 python -m studies.economic_checks
 python replay_live.py evidence/local-smoke.zip
 python qualify.py ../../examples/json_agents/evidence/records.zip

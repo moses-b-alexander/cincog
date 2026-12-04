@@ -1,2 +1,0 @@
-1739/1739 admitted; 1551 native attempts; 0 unresolved source entries
-Verified 11905 archive members and 6 byte-identical outputs with sockets blocked.

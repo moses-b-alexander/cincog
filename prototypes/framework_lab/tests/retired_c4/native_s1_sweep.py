@@ -12,7 +12,7 @@ import time
 
 from framework_lab.ollama_decision import OllamaDecision, local_request
 from framework_lab.domain import WORDS
-from studies.distribution import decision, deliveries
+from .distribution import decision, deliveries
 from framework_lab.objects import Session
 
 

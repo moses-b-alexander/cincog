@@ -14,7 +14,7 @@ from framework_lab.domain import WORDS
 from framework_lab.ollama_decision import OllamaDecision, replay
 from framework_lab.objects import AsciiTextField, Decision, Field, Form, Session, View
 from replay_live import verify
-from studies import distribution as study
+from .retired_c4 import distribution as study
 
 
 MODEL = "native:fixture"

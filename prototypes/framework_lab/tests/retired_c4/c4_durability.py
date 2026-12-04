@@ -19,8 +19,8 @@ from framework_lab.domain import WORDS
 from framework_lab.llama_decision import LlamaCppDecision
 from framework_lab.model_prompts import POLICY_V1
 from framework_lab.ollama_decision import OllamaDecision
-from studies.distribution import decision, deliveries
-from studies.native_s1_sweep import ARMS, SEED, alias_binding, check_runtime_usage
+from .distribution import decision, deliveries
+from .native_s1_sweep import ARMS, SEED, alias_binding, check_runtime_usage
 
 NATIVE = {
     "kev:0.8b-q8_0": "kev:0.8b-q8_0", "d3:2b": "d3:2b", "laya:421m-english-bf16": "laya:421m-english-bf16",

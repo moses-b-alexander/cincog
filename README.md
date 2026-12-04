@@ -222,7 +222,7 @@ An existing Claude Code CLI can also be opened from this repository. `CLAUDE.md`
 - `docs/design.md`: framework boundaries.
 - `docs/cases/c2.md`: precise reference environment and proposed possession defaults.
 - [C3 design](docs/cases/c3.md) and [pilot summary](docs/research/c3-pilot-summary.md) cover the continuing software project.
-- [Missing Letters](examples/c4/README.md) links the publication data and explains the earlier C4 runs in this repository.
+- [Missing Letters](examples/c4/README.md) includes the December 1 protocol, checksums and offline replay.
 - `docs/tasks/001-c2-branching.md`: first implementation contract and reporting sections.
 - `docs/workflow.md`: designer/implementer/reviewer handoff.
 - `examples/c2/`: exact fixture and proposed full-game data.

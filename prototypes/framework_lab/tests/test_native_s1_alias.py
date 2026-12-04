@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.c4_native_s1 import verify_evidence as audit
-from studies import native_s1_sweep as sweep
+from .retired_c4 import verify_evidence as audit
+from .retired_c4 import native_s1_sweep as sweep
 
 
 def install(store, tag, params, *, projector="1"):

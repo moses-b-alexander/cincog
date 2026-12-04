@@ -30,7 +30,7 @@ All 36 calls across the four games were admitted on their first response. Ten ro
 
 ## C4 receiver distributions
 
-The earlier experiments allowed senders to choose a word. In task 029, only two Phi receiver calls and zero Granite calls saw the literal `fire`. Pooling different clues would make a model contrast hard to interpret. This [study](../../prototypes/framework_lab/studies/distribution.py) fixes the source word to `firewood` and bypasses the sender. The receiver sees a fragment, the original 64-word menu and the four possible delivery rules. It does not receive the target or the active rule. Exact recovery is the participant's stated objective. The research outcome is the full categorical distribution of its answers, including valid but incompatible choices. Missing and retried trials are accounted for separately.
+The earlier experiments allowed senders to choose a word. In task 029, only two Phi receiver calls and zero Granite calls saw the literal `fire`. Pooling different clues would make a model contrast hard to interpret. This [study](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/prototypes/framework_lab/studies/distribution.py) fixes the source word to `firewood` and bypasses the sender. The receiver sees a fragment, the original 64-word menu and the four possible delivery rules. It does not receive the target or the active rule. Exact recovery is the participant's stated objective. The research outcome is the full categorical distribution of its answers, including valid but incompatible choices. Missing and retried trials are accounted for separately.
 
 | Delivered clue | Phi-4 Mini 3.8B (eight draws) | Granite 3.3 2B (eight draws) |
 |---|---|---|

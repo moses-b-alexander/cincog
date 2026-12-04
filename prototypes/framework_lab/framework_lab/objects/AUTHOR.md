@@ -81,14 +81,9 @@ from the source study directory, `prototypes/framework_lab`.
 ```console
 cincog-lab objects C2 --ollama-s1 kev:0.8b-q8_0 --output football.json
 python replay_live.py football.json
-python -m studies.distribution plan --ollama-s1 kev:0.8b-q8_0
-python -m studies.distribution run --ollama-s1 kev:0.8b-q8_0 --selection sample --output native-c4
-python -m studies.distribution check --output native-c4
 ```
 
-The four-arm study schedules eight decisions per clue. Its summaries report
-the mean probability for every word, how many vectors contributed, counts of
-sampled or highest-probability choices and the number of failed or missing assignments.
+The December Missing Letters protocol and its offline replay are in the [C4 publication guide](https://github.com/moses-b-alexander/cincog/tree/main/examples/c4/2026-12-01).
 
 The adapter expands each finite action form separately to preserve its argument
 constraints. For C4, the word itself names the full command. For C2, each

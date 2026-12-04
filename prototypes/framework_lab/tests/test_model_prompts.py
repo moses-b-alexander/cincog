@@ -27,7 +27,7 @@ def runtime(template, blob=None):
 
 class ModelEdits(unittest.TestCase):
     def test_changing_a_failed_study_policy_preserves_its_evidence(self):
-        from studies import c4_durability as study
+        from .retired_c4 import c4_durability as study
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             job = study.plan(out)[0]
@@ -53,7 +53,7 @@ class ModelEdits(unittest.TestCase):
                 self.assertFalse((out / "fresh").exists())
 
     def test_study_resumes_with_recorded_controls(self):
-        from studies import c4_durability as study
+        from .retired_c4 import c4_durability as study
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
             self.assertEqual(study.resume_options(folder, None), {"prompt_edits": "off"})

@@ -8,27 +8,17 @@ The publication used the `pre-0.1.1` engine at `07adaea` and the December 1 froz
 
 **C2 and C3 are in development.** C2 has an executable football fixture and a registered paired-possession study. The next communication experiment is in design. C3 has a three-sprint software-maintenance pilot. Its comparative workload and credit rules remain open. [C2 case](docs/cases/c2.md) · [Registered studies](docs/registered-studies.md) · [C3 case](docs/cases/c3.md) · [Pilot evidence](docs/research/c3-pilot-summary.md)
 
-## November Missing Letters runs
-
-The November 29 rerun using the D: model store reproduced all 1,551 baseline replies. Ollama listed equivalent settings in a different order, changing the recorded `view_key` in 296 scored rows covering 264 distinct requests. Offline replay reproduced all six exports from that rerun. The November 28 Kev pilot also has its own records. [Migration comparison](examples/c4/evidence/2026-11-29-p01/full-47-native/verification/README.md) · [November 29 results](docs/research/2026-11-28-missing-letters/2026-11-29-results.md) · [November 28 Kev pilot](docs/tasks/c4-kev-known-halves.md)
-
 ## Release and earlier handoffs
 
 The November 24 release review and targeted authoring review are complete. The manually started review replaced the scheduled run. Cincog 0.1.0 uses the Python object API, a local study registry and separate installed study modules. Start with the [registered study guide](docs/registered-studies.md), [release evidence](docs/tasks/038-registered-studies-release.md) and [0.1.0 release assets](https://github.com/moses-b-alexander/cincog/releases/tag/v0.1.0). The local **System One Game Design** chat has the [research continuation brief](docs/handoffs/2026-11-23-astra-ultra.md).
 
 **November 24 prompt editor.** Integration source `9fbde2a` applies the qualified Baidu newline rule before ASCII64 tokenization and records the intervention. The ordinary scorer defaults to automatic edits on ASCII64. The durability study defaults to its original control and checks the saved policies of all requested checkpoints before model lookup or inference. The one-clue live comparison matched the earlier token prefix and action codes. [Acceptance evidence and limits](docs/tasks/037-model-prompt-edits.md)
 
-**November 24 durability study.** The opt-in `ascii64` codebook and compressed-record support passed local integration review at `cb35c5e`. Decimal remains the default. The installed package replayed 864 primary decisions, 27 additional Baidu decisions under a newline template, and eight earlier native or decimal decisions with network connections blocked. The study tests repeatability over nine clues. Keep the two template conditions separate in any analysis. [Study methods and integration checks](docs/tasks/036-c4-cross-backend-durability.md)
-
 **November 24 staging review.** Local `codex/staging-0.1` includes the finite-choice scorer at `64572a2` and its verification report at `5b518f2`. Read `docs/tasks/035-finite-choice-scoring.md` on that branch. The release owner reran all 58 lab tests and the 60-decision historical archive. The installed wheel replayed eight decisions across five private records with socket connections blocked. Phi reports next-token probabilities conditional on the offered codes and retains their raw vocabulary mass. Kev reports its native distribution over the offered actions. A fresh live Phi call can produce a different vector. Use the saved record for exact replay.
 
 The 0.1 package now includes the author guide's three-strategy JSON example. Keep the private phone packet and raw model receipts out of release attachments.
 
 The [November 26 intermediate handoff](docs/handoffs/2026-11-26-system-one-intermediate.md) supplies verified C4 and C2 evidence for the subsequent 0.1.1 presentation.
-
-**November 23 study handoff.** The completed five-checkpoint C4 sweep is on the local 0.1 staging line at `523e6a6`. Its 15,000 verified decisions cover 104 distinct model-visible inputs per checkpoint. Every repeated input within each checkpoint gave the same full vector. Use these receipts to rescore fixed choices and to compare selection policies. New interventions on prompt wording, delivered formatting, menu order or bank membership need new paired model calls. [Design boundary](docs/design.md) · [Evidence and commands](docs/research/c4-native-choice.md) · [Next experiments](docs/future.md#system-one-experiments-after-the-baseline)
-
-The report watcher exited after verification. To resume exploring the saved data, open `runs/c4-native-s1-15000/analysis/target_explorer.html` locally. The viewer runs from the file and requires no inference or server. The phone edition uses private, cloud-stored static snapshots.
 
 This branch contains the JSON-only Python, Nagini and LangGraph prototype for C4 and fixed-personnel C2. The [current example](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
 
