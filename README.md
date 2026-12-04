@@ -1,5 +1,20 @@
 # Cincog — Communication IN Coordinated Games
 
+Cincog is a headless Python framework for studying how the information available to each participant changes decisions and outcomes in a shared task. It records what each participant saw and chose, so researchers can inspect a decision or replay it offline.
+
+## Missing Letters (C4)
+
+A host picks a word from a fixed menu and shows a receiver some of its letters. The receiver assigns a probability to every word on the menu. Try the clue BASE from Kev’s separate one-target worked example, then explore the three published studies. [Play Missing Letters](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/) · [Compare checkpoint responses](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/cases.html#bench) · [Methods and evidence](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/methods.html)
+
+The December 1, 2026 panel covers 47 checkpoints and 12 selected targets. For six-letter words, the host showed or hid which pair it had deleted. Showing the rule raised exact recoveries from 76 to 103 across the same 376 checkpoint–target pairs. The two eight-letter studies compared the whole word with its first or last four letters, or with its odd or even letters. The host always identified the retained positions in those studies. Across the panel, 1,551 distinct replies supplied 1,739 scores. [Study design and replay files](examples/c4/README.md)
+
+## Studies in development
+
+- **C2 · Football coordination.** How does a quarterback act on a coach’s instruction and a defensive cue? The runnable paired-possession study varies the defensive appearance shown to the quarterback while keeping the same rosters and random draws for each play. Design work continues on how to test communication between roles. [Football case](docs/cases/c2.md) · [Run the paired study](docs/registered-studies.md)
+- **C3 · Software maintenance and accountability.** Two contributors work on overlapping changes to one codebase. How should an evaluator credit shared work and assess the release they deliver together? A three-sprint cooperative pilot exercised handoffs and shared credit. The workload, incentives and evaluation criteria for a comparative study are still in design. [Software case](docs/cases/c3.md) · [Pilot record](docs/research/c3-pilot-summary.md)
+
+## Run the framework locally
+
 **Cincog 0.1** runs researcher-authored coordination experiments from a local JSON registry. Install the `cincog_framework_lab` wheel from the [repository release](https://github.com/moses-b-alexander/cincog/releases/tag/v0.1.0), or run `python -m pip install ./prototypes/framework_lab` from a checkout. Preview the actual settings before inference, run the study and reproduce a result offline.
 
 ```console
@@ -11,11 +26,9 @@ python -m studies.c2
 
 See the [registry and author guide](docs/registered-studies.md) and the [independently installable peer-forecast experiment](examples/registered-forecast). Both built-in studies default to deterministic fixtures. The root `cincog` project and the [earlier JSON prototype](examples/json_agents/README.md) retain their historical entry points.
 
-A headless Python framework for specifying, recording, and comparing multi-agent coordination experiments with user-defined success criteria.
+The root Python runtime supports configurable actors, phase cycles, communication channels, scoped observations, rewards, branching and JSON/JSONL tracking. Its C2 binding lives in `src/cincog/c2.py`. A separate number-relay example uses the same API and runs without a model account. [Runtime guide](docs/runtime.md) · [Number-relay example](examples/relay.py)
 
-The reusable Python runtime supports user-defined actors, ordered phase cycles, communication channels, scoped observations, sparse rewards, detached continuations and JSON/JSONL tracking. C2 is a case built on that runtime: its rules, policies, scorers and PettingZoo adapter live in `src/cincog/c2.py`. A separate number-relay example uses the same API without importing C2. Both examples need no model account. C3 remains open; C1 follows v0.1.
-
-For the generic API and extension hooks, read [Extending the Python runtime](docs/runtime.md) and run `python examples/relay.py --output runs/relay-demo`.
+To run the relay, use `python examples/relay.py --output runs/relay-demo`.
 
 ## Run your own local-agent experiment
 
@@ -193,7 +206,7 @@ Evaluator identity includes version, parameters and callable source hash when in
 
 The tests run the official pinned PettingZoo API check plus the C2 behavioral checks. PettingZoo emits an advisory naming warning because the specified role names are preserved.
 
-The broader `Study`, hosted-provider adapters, intra-phase ticks and C3 mechanics remain proposed. Local Ollama, bounded prompt authoring, custom MCP, batches, fixed phase cycles and the local batch tracker are implemented; see [the runtime contract](docs/runtime.md) for checkpoint compatibility, provenance limits and case extension methods.
+The broader `Study` interface, hosted-provider adapters and intra-phase ticks remain proposals. Local Ollama, bounded prompt authoring, custom MCP, batches, fixed phase cycles and the local batch tracker are implemented; see [the runtime contract](docs/runtime.md) for checkpoint compatibility, provenance limits and case extension methods.
 
 ## Developer handoff
 
@@ -208,7 +221,8 @@ An existing Claude Code CLI can also be opened from this repository. `CLAUDE.md`
 - `HANDOFF.md`: current assignment.
 - `docs/design.md`: framework boundaries.
 - `docs/cases/c2.md`: precise reference environment and proposed possession defaults.
-- `docs/cases/c3.md`: intentionally open extension concept.
+- [C3 design](docs/cases/c3.md) and [pilot summary](docs/research/c3-pilot-summary.md) cover the continuing software project.
+- [Missing Letters](examples/c4/README.md) links the publication data and explains the earlier C4 runs in this repository.
 - `docs/tasks/001-c2-branching.md`: first implementation contract and reporting sections.
 - `docs/workflow.md`: designer/implementer/reviewer handoff.
 - `examples/c2/`: exact fixture and proposed full-game data.

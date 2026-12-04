@@ -1,6 +1,6 @@
 # Cincog research and release handoff
 
-**26 November 2026.** The 0.1 participant scope, acceptance criteria and review questions below record the November 24 release, which shipped. For current work and the Sunday presentation, start with the [Codex continuation handoff](handoffs/2026-11-26-codex-continuation.md). Research follow-ups begin under “System One experiments after the baseline.”
+**26 November 2026.** The 0.1 participant scope, acceptance criteria and review questions below record the November 24 release, which shipped. The [November 26 continuation](handoffs/2026-11-26-codex-continuation.md) records the presentation plan at the time. For the published Missing Letters studies and current C2 and C3 work, see the [project handoff](../HANDOFF.md). Research follow-ups begin under “System One experiments after the baseline.”
 
 ## Participant scope for 0.1
 

@@ -12,6 +12,8 @@ python -m studies.c4
 
 The last command runs the built-in fixture and prints its new record path. Both defaults run entirely offline. Each summary shows the numerator, observed and planned denominators, missing count and computed value. A zero observed denominator gives a JSON null value. Follow a trial ID into `trials` to inspect measurements, decision IDs, role-visible requests, raw responses, action admissions and the resulting state. The complete plan is in `config`. These files can contain hidden experimental state and model outputs.
 
+The December Missing Letters publication has its own frozen collector, schedule and replay archive. Use the [Missing Letters guide](../examples/c4/README.md) to reproduce the published panel.
+
 ## Configure an experiment
 
 Copy the packaged JSON registry into your working directory to edit it.

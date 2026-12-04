@@ -1,8 +1,16 @@
 # Current handoff
 
-**November 29 model-store migration.** The default Missing Letters evidence now comes from the complete fresh D: run. All 1,551 native replies matched the C: baseline byte-for-byte. The strict `results.json` comparison failed because Ollama displayed equivalent settings in a different order for eight checkpoints, changing only the `view_key` in 296 rows. The D: offline replay reproduced all six files. [Comparison, baseline and new evidence](examples/c4/evidence/2026-11-29-p01/full-47-native/verification/README.md)
+## Study status · December 4, 2026
 
-The local `pre-0.1.1` branch brings together the 0.1.0 release and subsequent C4 research. On November 29 all three Missing Letters studies completed across 47 native checkpoints. All 1,739 scheduled scores were admitted on 1,551 first-attempt replies. The redo queue is empty. The D: collection and its [current evidence](examples/c4/evidence/2026-11-29-p01/full-47-native/export/) are also stored in the primary C: checkout under `runs/c4/2026-11-29-p01/`. The [published panel](https://moses-b-alexander.github.io/cincog-experiments/word-graphs.html#observed) uses the D: export. The [Archive](https://moses-b-alexander.github.io/cincog-experiments/archive.html#kev-known-halves) holds the original November 28 Kev pilot. The [original C: execution report](docs/research/2026-11-28-missing-letters/2026-11-29-results.md) documents the baseline. The [frozen plan](docs/research/2026-11-28-missing-letters/run-plan.md) and [selected setups](docs/research/2026-11-28-missing-letters/README.md) explain the design. The [Kev pilot](docs/tasks/c4-kev-known-halves.md) has a separate offline replay. The [November 26 continuation](docs/handoffs/2026-11-26-codex-continuation.md) records the research backlog and release coordination.
+**C4 Missing Letters is published.** Use `missing-letters-p01-2026-12-01` for the three-study panel. It covers 47 checkpoint digests, 1,739 scored conditions, 1,551 distinct native replies and 188 reused responses. The standalone Kev BASEBALL example (`icvxnwvl`) has three decisions on one target and its own replay. The Explorer links the exact menus, vectors, schedule and replay downloads. [Explorer](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/) · [Methods and downloads](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/methods.html)
+
+The publication used the `pre-0.1.1` engine at `07adaea` and a separately frozen December 1 collector. The engine and the earlier November panel were merged into `main` on December 4. For publication replay, use the December archive. For the earlier frozen design and local collector, start in the C4 directory. [December replay archive](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/evidence/records.zip) · [Repository C4 guide](examples/c4/README.md) · [Merge record](https://github.com/moses-b-alexander/cincog/pull/2)
+
+**C2 and C3 are in development.** C2 has an executable football fixture and a registered paired-possession study. The next communication experiment is in design. C3 has a three-sprint software-maintenance pilot. Its comparative workload and credit rules remain open. [C2 case](docs/cases/c2.md) · [Registered studies](docs/registered-studies.md) · [C3 case](docs/cases/c3.md) · [Pilot evidence](docs/research/c3-pilot-summary.md)
+
+## November Missing Letters runs
+
+The November 29 rerun using the D: model store reproduced all 1,551 baseline replies. Ollama listed equivalent settings in a different order, changing the recorded `view_key` in 296 scored rows covering 264 distinct requests. Offline replay reproduced all six exports from that rerun. The November 28 Kev pilot also has its own records. [Migration comparison](examples/c4/evidence/2026-11-29-p01/full-47-native/verification/README.md) · [November 29 results](docs/research/2026-11-28-missing-letters/2026-11-29-results.md) · [November 28 Kev pilot](docs/tasks/c4-kev-known-halves.md)
 
 ## Release and earlier handoffs
 
@@ -30,17 +38,17 @@ Delivery update, 15 November 2026: the user authorized review, commit and push o
 
 Status: tasks 001–011 complete on local `feat/001-c2-branching`; task 011 delivered the continuation handoff and a regular-chat copy of the cloud breakdown. C2 rules live in `src/cincog/c2.py`; shared phase/runtime code remains generic. Local Ollama, plaintext authoring, sampled repeated plays, bounded batches, custom controller MCP and browser tracking are implemented. Hosted-provider/participant MCP adapters and cloud hosting remain future work.
 
-**Fresh development chat: read [the complete continuation brief](docs/handoffs/2026-11-13-continuation.md) first, then task 012 above.** It covers the canonical workspace, implemented versus proposed features, exact C2 rules, model/history/concurrency limits, retained evidence, UI semantics, scientific caveats, cloud findings and next work. Canonical repository: `C:\Users\rudig\Documents\py\cincog`; the `coordination-framework` directory is historical material. Preserve the existing implementation and local experiment records; use the repository's `.venv\Scripts\python.exe`.
+The [November 13 continuation brief](docs/handoffs/2026-11-13-continuation.md) preceded task 012. It covers the canonical workspace, implemented versus proposed features, exact C2 rules, model/history/concurrency limits, retained evidence, UI semantics, scientific caveats, cloud findings and next work. Canonical repository: `C:\Users\rudig\Documents\py\cincog`; the `coordination-framework` directory is historical material. Preserve the existing implementation and local experiment records; use the repository's `.venv\Scripts\python.exe`.
 
 Project: **Cincog — Communication IN Coordinated Games**.
 
 Architecture update, 12 November 2026: read `docs/proposals/003-phase-core.md` for the user's current phase-cycle API direction and `003-browser-evaluation.md` for the browser workflow. `003-role-walkthroughs.md` records five simulated user reviews. A proposed JSON Schema/example/checker lives under `docs/proposals/phase-core/`; it validates documents only and is not runtime implementation evidence. Task 001 remains the bounded exact C2 acceptance story. Do not implement the superseded free-scheduling API from proposal 002.
 
-## Assignment
+## November implementation assignments
 
-Current assignment: task 013, review and merge with independent post-merge confirmation. The task 012 delivery paragraph below records the preceding assignment.
+Task 013 covered the review and merge with independent post-merge confirmation. The task 012 delivery paragraph below records the preceding assignment.
 
-Latest task: `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: Cincog GPU and cloud breakdown. A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
+The preceding delivery is recorded in `docs/tasks/012-review-commit-push.md`. Task 011 copied the GPU breakdown into a regular ChatGPT conversation outside projects: Cincog GPU and cloud breakdown. A new development chat should use the continuation brief and current review report; no successor feature or paid resources were started.
 
 Task 010: `docs/tasks/010-cleanup-and-cloud-sizing.md`. Unnecessary validation artifacts, backups, the single-actor smoke output, duplicate top-level exports and the unused Claude launcher were removed at the user's request. All 25 files in the complete Ollama job and relay comparison were verified byte-identical. `runs/` now contains only those records and empty framework deletion state; service logs moved to `.cache/cincog/`. Future QA output belongs in `.pytest_cache/`. Cloud research is in `docs/cloud-options.md`; no provider was provisioned and no model inference was launched.
 
