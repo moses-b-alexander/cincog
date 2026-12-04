@@ -49,7 +49,7 @@ A fresh reviewer discovered that reversing the physical order of private calls c
 
 ## Reproduction
 
-From `prototypes/framework_lab`, extract the saved receipts into a fresh directory and check them offline.
+Run these pilot commands from `prototypes/framework_lab` in the [original November checkout](https://github.com/moses-b-alexander/cincog/tree/e689df24e6f2a79e25107e2d99bd3d8d9d571460/prototypes/framework_lab). Extract the receipts into a fresh directory for offline replay. The [December guide](../../examples/c4/2026-12-01/README.md) covers the publication panel.
 
 ```console
 python -B -m zipfile -e evidence/agent-authored-pilots.zip ../../.cache/lab032-replay

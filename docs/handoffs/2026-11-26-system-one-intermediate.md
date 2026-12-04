@@ -1,5 +1,7 @@
 # Cincog v0.1.1 intermediate handoff · 26 November 2026
 
+**Historical handoff.** The directions below record the registered Kev BASELINE fixture as of November 26. The December publication used Kev’s separate BASEBALL example and the 47-checkpoint panel. [Published protocol and offline replay](../../examples/c4/2026-12-01/README.md)
+
 **Target: Sunday, 29 November 2026, noon EST (17:00 UTC).** This is the System One Game Design handoff to the release owner. The released baseline is **v0.1.0**. For the C4 walkthrough, use the saved registered Kev 0.8B `baseline` episode: both A's original choice and C's response to the delivered fragment survive in the same trace. For C2, use the documented change from structurally valid coordinates to moves executable on the current board. Both examples are ready for offline reconstruction. The wider research arc remains open.
 
 ## Which checkout to use

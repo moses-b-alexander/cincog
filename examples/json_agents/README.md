@@ -1,6 +1,6 @@
 # Python JSON action protocol
 
-Run this example from `codex/json-agent-contracts`. Python hosts the model interface and game, LangGraph permits one retry, and Nagini checks two deterministic arithmetic kernels offline. The active entry point is `python -m examples.json_agents.study`. The older C4 experiment remains available under `examples/c4` for comparison.
+This November C2/C4 fixture is retained on `main` for replay and proof checks. Python hosts the model interface and game, LangGraph permits one retry, and Nagini checks two deterministic arithmetic kernels offline. Its entry point is `python -m examples.json_agents.study`. For the published Missing Letters panel and Kev worked example, use the [December reproduction guide](../c4/2026-12-01/README.md).
 
 Every participant reply is one JSON object containing both `action` and `args`. C4 senders and receivers use the same single allowed operation:
 
@@ -22,7 +22,7 @@ The no-op consumes one decision, preserves the committed formation and resolves 
 
 ## Run and inspect
 
-Use Python 3.12 from the branch root. The branch contains its spatial world source. The optional dependencies supply the game libraries. Live inference requires the five local Ollama model digests and templates pinned in `examples/c4/plan.json`.
+Use Python 3.12 from the repository root. The checkout contains the spatial world source. The optional dependencies supply the game libraries. Live inference requires the five local Ollama model digests and templates pinned in `examples/c4/plan.json`.
 
 ```powershell
 python -m pip install -e '.[c2,agents]' -r examples/json_agents/requirements.txt

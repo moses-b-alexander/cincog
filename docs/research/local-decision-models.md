@@ -1,4 +1,6 @@
-# Native decision checkpoints on the study machine
+# November 23 native decision checkpoint probes
+
+The December 1 Missing Letters panel used 47 checkpoints. Its [roster](../../examples/c4/2026-12-01/panel/roster.json) lists the canonical digests, and its [bindings](../../examples/c4/2026-12-01/panel/bindings.json) identify the names and digests used to serve them.
 
 On 23 November 2026, six additional Windows checkpoints passed the same two live checks in Ollama 0.40.15 on an RTX 4060 with 8 GiB of VRAM. Each received the C4 clue `fire`, first with two options and then with the ordered 64-word bank. Every response supplied an exact menu match, a finite distribution summing to one, and a valid maximum-probability choice. The local Cincog adapter independently replayed all twelve raw replies. Ollama reported the full allocation in VRAM on both calls.
 

@@ -1,10 +1,10 @@
 # C4 · Missing Letters
 
-The host selects a target from an ordered word bank, applies the scheduled rule and gives the receiver the clue and menu. The receiver returns a probability for each word. Exact recovery counts a hit when the highest-probability choice equals the target. Compatible mass adds up the probabilities of every word that fits the clue under the rule being scored.
+The host selects a target from an ordered word bank, applies the scheduled rule and gives the receiver the clue and menu. The receiver returns a probability for each word. Exact recovery counts a hit when the highest-probability choice equals the target. With the rule shown, compatible mass sums the probabilities of words that produce the clue under that rule. With the deletion rule hidden, each word counts once if any of the three possible deletions produces the clue.
 
 ## December 1 publication
 
-The repository includes the frozen collector, inputs, checksums and both replay packets. [Verify the publication offline or collect a new panel](2026-12-01/README.md)
+The [publication index](publication.json) identifies the completed panel and Kev’s separate worked example. A fresh checkout includes their evidence and the panel’s frozen collector and inputs. [Verify the publication offline or collect a new panel](2026-12-01/README.md)
 
 The 47 checkpoints saw the same scheduled clues. The eight-letter studies share the whole-word controls for DISTRESS, PROMPTED and BRUSHING. The alternating study also includes EARNINGS.
 

@@ -1,6 +1,6 @@
 # Framework selection lab
 
-For the 0.1 release, start with [registered studies](../../docs/registered-studies.md). The installable distribution here includes Candidate B, C2 and C4, and the historical comparison CLI.
+For the 0.1 release, start with [registered studies](../../docs/registered-studies.md). The installable distribution here includes Candidate B, C2 and C4, and the historical comparison CLI. The installed `python -m studies.c4` command runs the registered fixture. The `cincog-lab` examples below exercise the framework comparison. The [December publication guide](../../examples/c4/2026-12-01/README.md) covers the three Missing Letters studies.
 
 Three runnable alternatives for authors of coordinated-task experiments. Each exports a public API for writing a new task outside the installed package. The common CLI is a convenience for comparing C4 and spatial C2. Each candidate owns its model-decision boundary and study execution. They share the public fixture data, football physics, and transport adapters. The implementation uses the Python standard library at runtime.
 

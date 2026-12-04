@@ -35,6 +35,8 @@ The starter verifies the frozen collector, tags and digests before creating the 
 
 ## Contents and provenance
 
+The [publication index](../publication.json) records the completed run IDs and evidence paths, relative to the index. The frozen `panel.json` retains its pre-collection status, `proposed; no dispatch`. Its design-source hashes include the [November six-letter frequency table](https://github.com/moses-b-alexander/cincog/blob/3b668d826b28b70ab67d4bcc6d3c9378ed91209d/docs/research/2026-11-28-missing-letters/six-frequencies.json). The schedule and menus used by the collector are included here.
+
 - [SHA256SUMS](SHA256SUMS) covers all 12 original panel files, both Kev scripts and the three published downloads. Git preserves their original bytes, including line endings.
 - [protocol.json](panel/protocol.json) pins the engine source, collector, support files and runtime policy. [schedule.csv](panel/schedule.csv) lists every scored condition and earlier request eligible for reuse. [panel.json](panel/panel.json) gives the menus in display order.
 - [records.zip](evidence/records.zip) contains the panel exchanges, provenance and embedded replay code. [scored-panel.zip](evidence/scored-panel.zip) contains the publication results, schedule and export checksum index.

@@ -1,5 +1,7 @@
 # Cincog · Next local work chat
 
+**Historical handoff.** The directions below record the five-checkpoint sweep and release planning as of November 23. The December publication used Kev’s separate BASEBALL example and the 47-checkpoint panel. [Published protocol and offline replay](../../examples/c4/2026-12-01/README.md)
+
 **Two decisions are open.** What coordination question is worth answering with native System One probabilities? What evidence remains before someone can install and use Cincog 0.1 to run their own study? The researcher has left the order open. Start with one concrete experimental contrast and one concrete release acceptance gap so they can choose where to spend the next session.
 
 Use the existing `json-agent-contracts/cincog` checkout. Its research branch is `codex/c4-ollama-s1-sweep`; the local release candidate is `codex/staging-0.1`. At the privacy check on November 23, both pointed to `20414b5` and remote staging pointed to `02419a7`. This handoff advances local documentation. Recheck branch tips before editing. The registered project's main checkout was on an older branch. Preserve the working edits to `HANDOFF.md`, the prototype README and the untracked task 030 audit.

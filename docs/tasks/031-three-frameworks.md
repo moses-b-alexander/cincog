@@ -62,7 +62,7 @@ For any selection, the next research-facing boundary is assignment and provider 
 
 ### Commands
 
-From `prototypes/framework_lab`, the following checks were run:
+These checks ran from `prototypes/framework_lab` in the [tested November checkout](https://github.com/moses-b-alexander/cincog/tree/24b02973cea95a2704a4950d54eb12dff344b771/prototypes/framework_lab). For the published C4 results, use the [December reproduction guide](../../examples/c4/2026-12-01/README.md).
 
 ```console
 python -B -m unittest discover -q

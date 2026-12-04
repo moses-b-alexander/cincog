@@ -1,6 +1,8 @@
 # Three ways to author a coordinated task
 
-## Decision to make
+## November framework comparison
+
+Cincog 0.1 selected the object API. The C4 obligations below describe the fixture used to compare frameworks. The [December publication guide](../../examples/c4/2026-12-01/README.md) describes the later Missing Letters studies.
 
 Choose an API that lets an experiment author run an original workflow in an installed package, specify what each participant sees and can do, and inspect its scientific record. The comparison uses three independent implementations. None imports the existing Cincog engine or either of its siblings. The shared domain module supplies the reference word catalog, football physics, and validation of the two baseline fixtures. The CLI and comparison tests are clients of the packages.
 

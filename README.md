@@ -8,6 +8,8 @@ A host picks a word from a fixed menu and shows a receiver some of its letters. 
 
 The December 1, 2026 panel covers 47 checkpoints and 12 selected targets. For six-letter words, the host showed or hid which pair it had deleted. Showing the rule raised exact recoveries from 76 to 103 across the same 376 checkpoint–target pairs. The two eight-letter studies compared the whole word with its first or last four letters, or with its odd or even letters. The host always identified the retained positions in those studies. Across the panel, 1,551 distinct replies supplied 1,739 scores. [Study design and replay files](examples/c4/README.md)
 
+From a checkout, run `python -I -B examples/c4/2026-12-01/verify.py --replay` to reproduce both published results offline. The [publication index](examples/c4/publication.json) lists their run IDs and evidence files.
+
 ## Studies in development
 
 - **C2 · Football coordination.** How does a quarterback act on a coach’s instruction and a defensive cue? The runnable paired-possession study varies the defensive appearance shown to the quarterback while keeping the same rosters and random draws for each play. Design work continues on how to test communication between roles. [Football case](docs/cases/c2.md) · [Run the paired study](docs/registered-studies.md)
@@ -15,7 +17,7 @@ The December 1, 2026 panel covers 47 checkpoints and 12 selected targets. For si
 
 ## Run the framework locally
 
-**Cincog 0.1** runs researcher-authored coordination experiments from a local JSON registry. Install the `cincog_framework_lab` wheel from the [repository release](https://github.com/moses-b-alexander/cincog/releases/tag/v0.1.0), or run `python -m pip install ./prototypes/framework_lab` from a checkout. Preview the actual settings before inference, run the study and reproduce a result offline.
+**Cincog 0.1** runs researcher-authored coordination experiments from a local JSON registry. Install the `cincog_framework_lab` wheel from the [repository release](https://github.com/moses-b-alexander/cincog/releases/tag/v0.1.0), or run `python -m pip install ./prototypes/framework_lab` from a checkout. The following commands run and replay the release’s built-in C4 fixture and run the built-in C2 fixture.
 
 ```console
 python -m studies.c4 preview

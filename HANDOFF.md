@@ -2,9 +2,9 @@
 
 ## Study status · December 4, 2026
 
-**C4 Missing Letters is published.** Use `missing-letters-p01-2026-12-01` for the three-study panel. It covers 47 checkpoint digests, 1,739 scored conditions, 1,551 distinct native replies and 188 reused responses. The standalone Kev BASEBALL example (`icvxnwvl`) has three decisions on one target and its own replay. The Explorer links the exact menus, vectors, schedule and replay downloads. [Explorer](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/) · [Methods and downloads](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/methods.html)
+**C4 Missing Letters is published and closed.** Use `missing-letters-p01-2026-12-01` for the three-study panel. It covers 47 checkpoint digests, 1,739 scored conditions, 1,551 distinct native replies and 188 reused responses. The standalone Kev BASEBALL example (`icvxnwvl`) has three decisions on one target and its own replay. The Explorer links the exact menus, vectors, schedule and replay downloads. [Explorer](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/) · [Methods and downloads](https://moses-b-alexander.github.io/cincog-experiments/missing-letters/methods.html)
 
-The publication used the `pre-0.1.1` engine at `07adaea` and the December 1 frozen collector. A fresh checkout contains the exact protocol, three evidence downloads and an offline verifier. [Verify or run the December protocol](examples/c4/2026-12-01/README.md) · [Repository C4 guide](examples/c4/README.md)
+The publication used the `pre-0.1.1` engine at `07adaea` and the December 1 frozen collector. A fresh checkout contains the exact protocol, three evidence downloads and an offline verifier. [Verify or run the December protocol](examples/c4/2026-12-01/README.md) · [Publication index](examples/c4/publication.json) · [Closeout and verification](docs/tasks/c4-december-closeout.md)
 
 **C2 and C3 are in development.** C2 has an executable football fixture and a registered paired-possession study. The next communication experiment is in design. C3 has a three-sprint software-maintenance pilot. Its comparative workload and credit rules remain open. [C2 case](docs/cases/c2.md) · [Registered studies](docs/registered-studies.md) · [C3 case](docs/cases/c3.md) · [Pilot evidence](docs/research/c3-pilot-summary.md)
 
@@ -20,7 +20,7 @@ The 0.1 package now includes the author guide's three-strategy JSON example. Kee
 
 The [November 26 intermediate handoff](docs/handoffs/2026-11-26-system-one-intermediate.md) supplies verified C4 and C2 evidence for the subsequent 0.1.1 presentation.
 
-This branch contains the JSON-only Python, Nagini and LangGraph prototype for C4 and fixed-personnel C2. The [current example](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
+The combined JSON-only C2/C4 prototype remains a framework replay and proof fixture. Its [guide](examples/json_agents/README.md) includes setup and offline replay. The [qualification report](docs/tasks/029-json-agent-contracts.md) records 250 accepted first attempts, the proof boundaries and the two mixed reviewer/user groups. The earlier three-branch C4 comparison is historical.
 
 Merge review, 15 November 2026: the user subsequently authorized reviewing and merging [PR #1](https://github.com/moses-b-alexander/cincog/pull/1) into `main`, with fresh hierarchical review teams before and after. See [task 013](docs/tasks/013-merge-review.md) for the four pre-merge findings, fixes, tests and review evidence. This authorization supersedes earlier no-merge statements. GitHub and Git history identify the final merged revision; retained local experiment files remain ignored.
 

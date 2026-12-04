@@ -1,5 +1,7 @@
 # Cincog design continuation for a new Codex chat
 
+**Historical handoff.** The directions below record the planned November presentation as of November 26. The December publication used Kev’s separate BASEBALL example and the 47-checkpoint panel. [Published protocol and offline replay](../../examples/c4/2026-12-01/README.md)
+
 **26 November 2026 · successor to System One Game Design.** Use this handoff for the research program. For the Sunday presentation, the release owner has written a separate [release execution handoff](C:/Users/rudig/Documents/py/cincog/docs/handoffs/2026-11-26-v0.1.1-release-continuation.md). Both refer to the same [verified C4/C2 intermediate handoff](2026-11-26-system-one-intermediate.md), commit `bc1327f0aed03d09f6946709f771b1f77f48f374`. The two handoffs can be read independently.
 
 ## Start in the right place

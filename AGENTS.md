@@ -13,6 +13,7 @@ Current project files supersede historical airlock specifications and earlier de
 
 ## Current scope
 
+- C4 Missing Letters closed on December 4. Use the [December 1 reproduction guide](examples/c4/2026-12-01/README.md) for the published panel and Kev worked example.
 - Task 002 generalizes the completed fixture: `docs/runtime.md` documents the executable API, and C2-specific definitions live in `src/cincog/c2.py`. The latest user-authorized task supersedes the first fixture's original restriction on extracting shared phase machinery.
 - C2 supplies the precise reference environment. Start with the deterministic single-play branching fixture.
 - C3 is a deliberately open user-extension example. Do not finalize its incentives or build it as part of the first C2 task.

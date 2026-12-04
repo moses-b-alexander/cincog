@@ -27,12 +27,16 @@ python -m studies.c4 replay words.json
 
 The `studies` object maps each name to its trusted importable workflow, version, default parameters, list of assignment overrides, and participant configuration. You can set `CINCOG_REGISTRY` to select a local file. An assignment replaces named parameters at the top level. Each assignment resolves the actual study settings, private state description, objectives, role-visible example requests and legal actions, intervention arms, participant streams, selection rules and seeds. A preview runs the author's configuration functions and contacts no participant. Later turns may depend on earlier choices. Their actual requests appear in the run record.
 
-C2 pairs two possessions with the same actual rosters, play shocks and base participant seed. Change `alternate_appearance` to vary only the QB's displayed defense. Set assignment-level `seed` or `shocks` explicitly to vary the environment. The metric counts overlapping four-play windows within a completed possession and uses the possession as the unit of comparison. A stopped possession has a missing score. C4 asks A once, then gives fresh receiver instances the same ordered bank and one of four delivery conditions. `elide_first` delivers the last four letters, `elide_second` the first four, and `alternating` delivers positions 1, 3, 5 and 7. `parameters.word_bank`, `arms` and `instruction` are editable. The registered default includes all four delivery conditions. The historical three-arm API and its archived prompts remain available.
+C2 pairs two possessions with the same actual rosters, play shocks and base participant seed. Change `alternate_appearance` to vary only the QB's displayed defense. Set assignment-level `seed` or `shocks` explicitly to vary the environment. The metric counts overlapping four-play windows within a completed possession and uses the possession as the unit of comparison. A stopped possession has a missing score. The C4 registry fixture asks A once, then gives fresh receiver instances the same ordered bank and one of four delivery conditions. `elide_first` delivers the last four letters, `elide_second` the first four, and `alternating` delivers positions 1, 3, 5 and 7. `parameters.word_bank`, `arms` and `instruction` are editable. The registered default includes all four delivery conditions. The historical three-arm API and its archived prompts remain available.
 
-`provider` sets the default participant. `agents` can replace its entire configuration for an individual role. For example, add the following field to the C4 entry to give C a local native decision model and keep A scripted.
+`provider` sets the default participant. `agents` can replace its entire configuration for an individual role. Merge this object into the C4 registry entry to give C a local native decision model and keep A scripted.
 
 ```json
-"agents": {"C": {"kind": "systemone", "model": "kev:0.8b-q8_0", "selection": "sample", "seed": 61101}}
+{
+  "agents": {
+    "C": {"kind": "systemone", "model": "kev:0.8b-q8_0", "selection": "sample", "seed": 61101}
+  }
+}
 ```
 
 | Provider kind | Configuration and evidence |

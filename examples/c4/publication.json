@@ -1,0 +1,24 @@
+{
+  "study": "C4 Missing Letters",
+  "status": "published",
+  "publication_date": "2026-12-01",
+  "closed_on": "2026-12-04",
+  "reproduction_guide": "2026-12-01/README.md",
+  "checksums": "2026-12-01/SHA256SUMS",
+  "panel": {
+    "run_id": "missing-letters-p01-2026-12-01",
+    "protocol": "2026-12-01/panel/protocol.json",
+    "checkpoints": 47,
+    "scored_conditions": 1739,
+    "native_replies": 1551,
+    "reused_replies": 188,
+    "scored_archive": "2026-12-01/evidence/scored-panel.zip",
+    "replay_archive": "2026-12-01/evidence/records.zip"
+  },
+  "worked_example": {
+    "run_id": "icvxnwvl",
+    "target": "baseball",
+    "scored_conditions": 3,
+    "replay_archive": "2026-12-01/evidence/kev.zip"
+  }
+}
